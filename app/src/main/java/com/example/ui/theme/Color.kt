@@ -1,0 +1,43 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Core WADE PRO Dark Palette (preserved from original spec, harmonized for M3)
+val DarkBackground = Color(0xFF10131A)
+val DarkSurfaceLowest = Color(0xFF0B0E15)
+val DarkSurfaceLow = Color(0xFF191B23)
+val DarkSurfaceContainer = Color(0xFF1D2027)
+val DarkSurfaceHigh = Color(0xFF272A31)
+val DarkSurfaceHighest = Color(0xFF32353C)
+val DarkOnSurface = Color(0xFFE1E2EC)
+val DarkOnSurfaceVariant = Color(0xFFC2C6D6)
+val DarkOutline = Color(0xFF8C909F)
+val DarkOutlineVariant = Color(0xFF424754)
+
+// Core WADE PRO Sun Mode Palette (high-contrast daylight site visibility)
+val SunBackground = Color(0xFFF8FAFC)
+val SunSurfaceLowest = Color(0xFFE2E8F0)
+val SunSurfaceLow = Color(0xFFF1F5F9)
+val SunSurfaceContainer = Color(0xFFFFFFFF)
+val SunSurfaceHigh = Color(0xFFF8FAFC)
+val SunSurfaceHighest = Color(0xFFE2E8F0)
+val SunOnSurface = Color(0xFF0F172A)
+val SunOnSurfaceVariant = Color(0xFF475569)
+val SunOutline = Color(0xFF64748B)
+val SunOutlineVariant = Color(0xFFCBD5E1)
+
+// Brand & Engineering Semantic Accents
+val CyberBlue = Color(0xFF3B82F6)
+val CyberBlueLight = Color(0xFFADC6FF)
+val CyberBlueDeep = Color(0xFF002E6A)
+val NeonCyan = Color(0xFF06B6D4)
+val NeonCyanLight = Color(0xFF4CD7F6)
+val DataYellow = Color(0xFFEAB308)
+val DataYellowDark = Color(0xFFCA8A04)
+val SuccessGreen = Color(0xFF22C55E)
+val SuccessGreenDark = Color(0xFF16A34A)
+val ErrorRed = Color(0xFFEF4444)
+val ErrorRedDark = Color(0xFFDC2626)
+val PythPurple = Color(0xFFA855F7)
+val WallPink = Color(0xFFEC4899)
+val SimOrange = Color(0xFFF97316)

@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Engineering survey and BOQ project belonging to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the project owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "Project or client name (1 to 120 characters)."
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Formatted project date string."
+        },
+        "netArea": {
+          "type": "number",
+          "description": "Calculated net area in square meters after deductions."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price per square meter."
+        },
+        "totalCost": {
+          "type": "number",
+          "description": "Calculated total cost for the project measurements."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["IQD", "USD"],
+          "description": "Currency code for pricing."
+        },
+        "deductionMode": {
+          "type": "string",
+          "enum": ["full", "half", "none"],
+          "description": "Deduction ratio applied to openings."
+        },
+        "rooms": {
+          "type": "array",
+          "description": "Bounded list (max 200) of measured room/wall maps."
+        },
+        "openings": {
+          "type": "array",
+          "description": "Bounded list (max 200) of opening deduction maps."
+        },
+        "materials": {
+          "type": "object",
+          "description": "Map of estimated materials keyed by category (brick, block, tile, paint, conc, gypsum)."
+        },
+        "sketchLines": {
+          "type": "array",
+          "description": "Bounded list (max 300) of CAD sketch line segment maps."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "dateLabel", "createdAt", "updatedAt"]
+    },
+    "SiteNote": {
+      "title": "SiteNote",
+      "description": "Text note or compressed site photo attached to a project.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Parent project document ID."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "image"],
+          "description": "Whether the note is plain text or a compressed JPEG base64 image."
+        },
+        "content": {
+          "type": "string",
+          "description": "Text message (max 4000 chars) or compressed JPEG base64 string (max 350000 chars)."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional caption for an image note (max 500 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "projectId", "type", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/Project"
+      },
+      "description": "User-isolated engineering projects with BOQ measurements, materials, and CAD sketches."
+    },
+    "/users/{userId}/projects/{projectId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/SiteNote"
+      },
+      "description": "Site chat notes and compressed photos linked to a specific project."
+    }
+  }
+}

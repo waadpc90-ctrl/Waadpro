@@ -1,0 +1,128 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 120 &&
+             data.dateLabel is string &&
+             data.dateLabel.size() >= 1 &&
+             data.dateLabel.size() <= 40 &&
+             (!('netArea' in data) || (data.netArea is number && data.netArea >= 0 && data.netArea <= 10000000)) &&
+             (!('unitPrice' in data) || (data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 1000000000)) &&
+             (!('totalCost' in data) || (data.totalCost is number && data.totalCost >= 0 && data.totalCost <= 1000000000000)) &&
+             (!('currency' in data) || (data.currency is string && data.currency in ['IQD', 'USD'])) &&
+             (!('deductionMode' in data) || (data.deductionMode is string && data.deductionMode in ['full', 'half', 'none'])) &&
+             (!('rooms' in data) || (data.rooms is list && data.rooms.size() <= 200 && (data.rooms.size() == 0 || data.rooms[0] is map))) &&
+             (!('openings' in data) || (data.openings is list && data.openings.size() <= 200 && (data.openings.size() == 0 || data.openings[0] is map))) &&
+             (!('materials' in data) || (data.materials is map && data.materials.keys().size() <= 10)) &&
+             (!('sketchLines' in data) || (data.sketchLines is list && data.sketchLines.size() <= 300 && (data.sketchLines.size() == 0 || data.sketchLines[0] is map))) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidNote(data, userId, projectId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.projectId is string &&
+             data.projectId == projectId &&
+             data.type is string &&
+             data.type in ['text', 'image'] &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             ((data.type == 'text' && data.content.size() <= 4000) ||
+              (data.type == 'image' && data.content.size() <= 350000)) &&
+             (!('caption' in data) || (data.caption is string && data.caption.size() <= 500)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'dateLabel', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'dateLabel', 'netArea', 'unitPrice',
+                         'totalCost', 'currency', 'deductionMode', 'rooms',
+                         'openings', 'materials', 'sketchLines', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Rename project
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']) ||
+                         // Action 2: Save Full House BOQ measurements & pricing
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'netArea', 'unitPrice', 'totalCost', 'currency',
+                           'deductionMode', 'rooms', 'openings', 'updatedAt'
+                         ]) ||
+                         // Action 3: Save Materials estimation
+                         incoming().diff(existing()).affectedKeys().hasOnly(['materials', 'updatedAt']) ||
+                         // Action 4: Save CAD Sketch lines
+                         incoming().diff(existing()).affectedKeys().hasOnly(['sketchLines', 'updatedAt']) ||
+                         // Action 5: Full project restore / sync
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'dateLabel', 'netArea', 'unitPrice', 'totalCost',
+                           'currency', 'deductionMode', 'rooms', 'openings',
+                           'materials', 'sketchLines', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      match /notes/{noteId} {
+        allow list: if isOwner(userId) && isValidId(projectId);
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(noteId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'type', 'content', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'type', 'content', 'caption', 'createdAt']) &&
+                         isValidNote(incoming(), userId, projectId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(noteId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Wade Pro",
+  "description": "تطبيق هندسي متكامل للذرعة الشاملة وحساب الكميات والمواد والمخططات ومشاريع المواقع مع المزامنة السحابية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
