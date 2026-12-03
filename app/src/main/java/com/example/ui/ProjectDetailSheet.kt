@@ -421,32 +421,47 @@ fun ProjectDetailSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = { PdfInvoiceGenerator.printOrSavePdf(context, project, currency) },
                         shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(50.dp)
                             .testTag("proj_save_pdf_button")
                     ) {
                         Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("حفظ PDF")
+                        Spacer(Modifier.width(4.dp))
+                        Text("طباعة PDF", maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = { PdfInvoiceGenerator.sharePdfFile(context, project, currency) },
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp)
+                            .testTag("proj_share_pdf_button")
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("ملف PDF", maxLines = 1)
                     }
                     Button(
                         onClick = { PdfInvoiceGenerator.shareReport(context, project, notesList, currency) },
                         shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = wade.successGreen, contentColor = Color.White),
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(1.1f)
                             .height(50.dp)
                             .testTag("proj_share_report_button")
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("إرسال التقرير")
+                        Spacer(Modifier.width(4.dp))
+                        Text("إرسال التقرير", maxLines = 1)
                     }
                 }
             }

@@ -32,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,6 +70,7 @@ import com.example.hardware.LevelReading
 import com.example.hardware.SpiritLevelSensor
 import com.example.ui.components.LaserInputField
 import com.example.ui.components.ToolHeaderBar
+import com.example.ui.components.normalizeNumericInput
 import com.example.ui.theme.DigitalDisplayStyle
 import com.example.ui.theme.DigitalTechnicalStyle
 import com.example.ui.theme.LocalWadeColors
@@ -145,7 +147,7 @@ fun StakeOutToolSheet(
                     Spacer(Modifier.height(8.dp))
                     BasicTextField(
                         value = state.targetMetersInput,
-                        onValueChange = { v -> toolsVm.setStakeTarget(v.filter { it.isDigit() || it == '.' }) },
+                        onValueChange = { v -> toolsVm.setStakeTarget(normalizeNumericInput(v, allowDecimal = true)) },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.displayLarge.copy(
                             color = MaterialTheme.colorScheme.onSurface,
@@ -552,18 +554,30 @@ fun QuickWallToolSheet(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            state.lengths.forEach { len ->
+                            state.lengths.forEachIndexed { idx, len ->
                                 Surface(
+                                    onClick = { toolsVm.removeQuickWallLengthAt(idx) },
                                     shape = RoundedCornerShape(10.dp),
                                     color = wade.cyberBlue.copy(alpha = 0.16f),
                                     border = BorderStroke(1.dp, wade.cyberBlue.copy(alpha = 0.35f))
                                 ) {
-                                    Text(
-                                        text = "+ ${String.format(Locale.US, "%.2f", len)} m",
-                                        style = DigitalTechnicalStyle,
-                                        color = wade.cyberBlue,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                    )
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = "+ ${String.format(Locale.US, "%.2f", len)} m",
+                                            style = DigitalTechnicalStyle,
+                                            color = wade.cyberBlue
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "حذف الطول",
+                                            tint = wade.cyberBlue,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -579,16 +593,38 @@ fun QuickWallToolSheet(
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text("إجمالي مساحة الجدران", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
-                    Spacer(Modifier.height(8.dp))
                     Text(
                         text = "${String.format(Locale.US, "%.2f", state.totalArea)} m²",
                         style = DigitalDisplayStyle,
                         color = wade.cyberBlue,
                         modifier = Modifier.testTag("wa_total_area")
                     )
+                    if (state.totalArea > 0.0) {
+                        Button(
+                            onClick = {
+                                val err = toolsVm.transferQuickWallToFullHouse()
+                                if (err != null) {
+                                    onShowMessage(err)
+                                } else {
+                                    onShowMessage("تم ترحيل الجدار المجمّع (${String.format(Locale.US, "%.2f", state.totalArea)} m²) إلى الذرعة الشاملة")
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = wade.cyberBlue),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("wa_transfer_to_fh_button")
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("إضافة إلى جدول الذرعة الشاملة")
+                        }
+                    }
                 }
             }
         }

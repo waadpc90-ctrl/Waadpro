@@ -190,6 +190,22 @@ fun MainShellScreen(
         }
     }
 
+    val exportApkLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val srcApk = java.io.File(context.applicationInfo.sourceDir)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    srcApk.inputStream().use { input -> input.copyTo(out) }
+                }
+                showToast("تم حفظ ملف WadePro.apk بنجاح")
+            } catch (_: Exception) {
+                showToast("تعذر استخراج ملف APK")
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val useNavRail = maxWidth >= 600.dp
@@ -393,6 +409,7 @@ fun MainShellScreen(
             onWasteChange = hardwareVm::setWastePercent,
             onExportJsonClick = { exportBackupLauncher.launch("wade_pro_backup.json") },
             onImportJsonClick = { importBackupLauncher.launch(arrayOf("application/json", "text/*")) },
+            onExportApkClick = { exportApkLauncher.launch("WadePro.apk") },
             onSignOutClick = { signOutUser(credentialManager, scope) },
             onDismiss = { showSettingsDialog = false }
         )

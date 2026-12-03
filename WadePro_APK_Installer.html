@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تثبيت تطبيق Wade Pro APK</title>
+<style>
+  body { background:#0B111E; color:#F1F5F9; font-family:system-ui,sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:20px; box-sizing:border-box; }
+  .card { background:#151F32; border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:28px 22px; max-width:420px; width:100%; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.5); }
+  h1 { color:#38BDF8; font-size:22px; margin:0 0 8px; }
+  p { color:#94A3B8; font-size:14px; line-height:1.6; margin:0 0 20px; }
+  .btn { background:#F59E0B; color:#0B111E; border:none; border-radius:14px; padding:16px 24px; font-size:17px; font-weight:800; cursor:pointer; width:100%; display:block; text-decoration:none; box-sizing:border-box; }
+  .meta { margin-top:14px; font-size:12px; color:#64748B; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>WADE PRO V42 — APK</h1>
+    <p>اضغط على الزر أدناه لاستخراج وتنزيل ملف التثبيت الرسمي <b>WadePro.apk</b> مباشرة على هاتفك.</p>
+    <button class="btn" onclick="downloadApk()">تنزيل ملف WadePro.apk الآن</button>
+    <div class="meta" id="status">الحجم: 17.4 MB (11 أجزاء مدمجة)</div>
+  </div>
+  <script src="apk_parts/apk_part_1.js"></script>
+  <script src="apk_parts/apk_part_2.js"></script>
+  <script src="apk_parts/apk_part_3.js"></script>
+  <script src="apk_parts/apk_part_4.js"></script>
+  <script src="apk_parts/apk_part_5.js"></script>
+  <script src="apk_parts/apk_part_6.js"></script>
+  <script src="apk_parts/apk_part_7.js"></script>
+  <script src="apk_parts/apk_part_8.js"></script>
+  <script src="apk_parts/apk_part_9.js"></script>
+  <script src="apk_parts/apk_part_10.js"></script>
+  <script src="apk_parts/apk_part_11.js"></script>
+<script>
+function downloadApk() {
+  const status = document.getElementById('status');
+  if (!window.APK_PARTS || window.APK_PARTS.length < 11) {
+    status.textContent = 'تأكد من فك ضغط مجلد apk_parts بجانب هذا الملف أولاً.';
+    return;
+  }
+  status.textContent = 'جاري تجميع واستخراج ملف WadePro.apk...';
+  setTimeout(() => {
+    const fullB64 = window.APK_PARTS.join('');
+    const bin = atob(fullB64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'application/vnd.android.package-archive' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'WadePro.apk';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    status.textContent = 'تم استخراج وتنزيل WadePro.apk بنجاح!';
+  }, 50);
+}
+window.onload = () => {
+  if (window.APK_PARTS && window.APK_PARTS.length === 11) {
+    setTimeout(downloadApk, 400);
+  }
+};
+</script>
+</body>
+</html>

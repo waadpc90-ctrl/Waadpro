@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Base64
 
 plugins {
   alias(libs.plugins.android.application)
@@ -68,6 +69,10 @@ android {
     includeInApk = false
     includeInBundle = true
   }
+  packaging {
+    dex { useLegacyPackaging = true }
+    jniLibs { useLegacyPackaging = true }
+  }
 }
 
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
@@ -92,7 +97,7 @@ dependencies {
   implementation(libs.androidx.camera.lifecycle)
   implementation(libs.androidx.camera.view)
   implementation(libs.androidx.compose.material.icons.core)
-  implementation(libs.androidx.compose.material.icons.extended)
+  // implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
@@ -133,8 +138,103 @@ dependencies {
   androidTestImplementation(libs.androidx.espresso.core)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
-  debugImplementation(libs.androidx.compose.ui.test.manifest)
-  debugImplementation(libs.androidx.compose.ui.tooling)
+  // debugImplementation(libs.androidx.compose.ui.test.manifest)
+  // debugImplementation(libs.androidx.compose.ui.tooling)
   // "ksp"(libs.androidx.room.compiler)
   // "ksp"(libs.moshi.kotlin.codegen)
 }
+
+val debugApkPath = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
+val installerHtmlFile = rootProject.layout.projectDirectory.file("WadePro_APK_Installer.html").asFile
+val apkPartsDir = rootProject.layout.projectDirectory.dir("apk_parts").asFile
+
+tasks.register("generateApkDownloadPage") {
+  val apkProvider = debugApkPath
+  val outHtml = installerHtmlFile
+  val partsFolder = apkPartsDir
+  doLast {
+    val apkFile = apkProvider.get().asFile
+    if (apkFile.exists()) {
+      println("APK_SIZE_BYTES=${apkFile.length()}")
+      val b64 = Base64.getEncoder().encodeToString(apkFile.readBytes())
+      val sizeMb = ((apkFile.length() * 10) / (1024 * 1024)) / 10.0
+
+      if (partsFolder.exists()) {
+        partsFolder.deleteRecursively()
+      }
+      partsFolder.mkdirs()
+
+      val chunkSize = 2_400_000 // ~2.4 MB per UTF-8 text file
+      val chunks = b64.chunked(chunkSize)
+      val scriptTags = StringBuilder()
+      chunks.forEachIndexed { idx, part ->
+        val partIndex = idx + 1
+        val partFile = partsFolder.resolve("apk_part_$partIndex.js")
+        partFile.writeText("window.APK_PARTS = window.APK_PARTS || [];\nwindow.APK_PARTS.push(\"$part\");\n")
+        scriptTags.append("  <script src=\"apk_parts/apk_part_$partIndex.js\"></script>\n")
+      }
+
+      outHtml.writeText(
+        """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تثبيت تطبيق Wade Pro APK</title>
+<style>
+  body { background:#0B111E; color:#F1F5F9; font-family:system-ui,sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:20px; box-sizing:border-box; }
+  .card { background:#151F32; border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:28px 22px; max-width:420px; width:100%; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.5); }
+  h1 { color:#38BDF8; font-size:22px; margin:0 0 8px; }
+  p { color:#94A3B8; font-size:14px; line-height:1.6; margin:0 0 20px; }
+  .btn { background:#F59E0B; color:#0B111E; border:none; border-radius:14px; padding:16px 24px; font-size:17px; font-weight:800; cursor:pointer; width:100%; display:block; text-decoration:none; box-sizing:border-box; }
+  .meta { margin-top:14px; font-size:12px; color:#64748B; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>WADE PRO V42 — APK</h1>
+    <p>اضغط على الزر أدناه لاستخراج وتنزيل ملف التثبيت الرسمي <b>WadePro.apk</b> مباشرة على هاتفك.</p>
+    <button class="btn" onclick="downloadApk()">تنزيل ملف WadePro.apk الآن</button>
+    <div class="meta" id="status">الحجم: $sizeMb MB (${chunks.size} أجزاء مدمجة)</div>
+  </div>
+$scriptTags<script>
+function downloadApk() {
+  const status = document.getElementById('status');
+  if (!window.APK_PARTS || window.APK_PARTS.length < ${chunks.size}) {
+    status.textContent = 'تأكد من فك ضغط مجلد apk_parts بجانب هذا الملف أولاً.';
+    return;
+  }
+  status.textContent = 'جاري تجميع واستخراج ملف WadePro.apk...';
+  setTimeout(() => {
+    const fullB64 = window.APK_PARTS.join('');
+    const bin = atob(fullB64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: 'application/vnd.android.package-archive' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'WadePro.apk';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    status.textContent = 'تم استخراج وتنزيل WadePro.apk بنجاح!';
+  }, 50);
+}
+window.onload = () => {
+  if (window.APK_PARTS && window.APK_PARTS.length === ${chunks.size}) {
+    setTimeout(downloadApk, 400);
+  }
+};
+</script>
+</body>
+</html>"""
+      )
+      println("GENERATED_CHUNKS=${chunks.size} HTML_SIZE=${outHtml.length()}")
+    } else {
+      println("APK_NOT_FOUND")
+    }
+  }
+}
+

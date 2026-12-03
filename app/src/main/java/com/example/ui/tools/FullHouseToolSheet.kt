@@ -27,7 +27,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -63,6 +65,7 @@ import com.example.ui.components.LaserInputField
 import com.example.ui.components.ProjectSelectorDropdown
 import com.example.ui.components.SegmentedToggleRow
 import com.example.ui.components.ToolHeaderBar
+import com.example.ui.components.normalizeNumericInput
 import com.example.ui.theme.DigitalDisplayStyle
 import com.example.ui.theme.DigitalTechnicalStyle
 import com.example.ui.theme.LocalWadeColors
@@ -351,20 +354,22 @@ fun FullHouseToolSheet(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.outline
                         )
-                        state.rooms.forEach { r ->
+                        state.rooms.forEachIndexed { idx, r ->
                             val multTxt = if (r.count > 1) " (×${r.count})" else ""
                             LogItemRow(
                                 label = "${r.type} ${r.length}×${r.width}$multTxt",
                                 value = "+${String.format(Locale.US, "%.2f", r.area)} m²",
-                                color = wade.neonCyan
+                                color = wade.neonCyan,
+                                onDelete = { toolsVm.removeRoomAt(idx) }
                             )
                         }
-                        state.openings.forEach { o ->
+                        state.openings.forEachIndexed { idx, o ->
                             val multTxt = if (o.count > 1) " (×${o.count})" else ""
                             LogItemRow(
                                 label = "فتحة ${o.width}×${o.height}$multTxt",
                                 value = "-${String.format(Locale.US, "%.2f", o.area)} m²",
-                                color = wade.errorRed
+                                color = wade.errorRed,
+                                onDelete = { toolsVm.removeOpeningAt(idx) }
                             )
                         }
                     }
@@ -437,7 +442,7 @@ fun FullHouseToolSheet(
                             }
                             BasicTextField(
                                 value = state.unitPrice,
-                                onValueChange = { v -> toolsVm.setFhUnitPrice(v.filter { it.isDigit() || it == '.' }) },
+                                onValueChange = { v -> toolsVm.setFhUnitPrice(normalizeNumericInput(v, allowDecimal = true)) },
                                 singleLine = true,
                                 textStyle = DigitalTechnicalStyle.copy(
                                     color = wade.dataYellow,
@@ -471,7 +476,7 @@ fun FullHouseToolSheet(
                     }
                 }
 
-                // Project Select + Save + Clear
+                // Project Select + Load + Save + Clear
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -480,10 +485,50 @@ fun FullHouseToolSheet(
                     ProjectSelectorDropdown(
                         projects = projects,
                         selectedProjectId = selectedProjectId,
-                        onSelectProject = { selectedProjectId = it },
+                        onSelectProject = { projId ->
+                            selectedProjectId = projId
+                            val existingProj = projects.firstOrNull { it.id == projId }
+                            if (existingProj != null && state.rooms.isEmpty() && state.openings.isEmpty()) {
+                                val savedRooms = existingProj.parsedRooms()
+                                val savedOpenings = existingProj.parsedOpenings()
+                                if (savedRooms.isNotEmpty() || savedOpenings.isNotEmpty()) {
+                                    toolsVm.loadFullHouseFromProject(
+                                        rooms = savedRooms,
+                                        openings = savedOpenings,
+                                        deductionModeCode = existingProj.deductionMode,
+                                        unitPrice = existingProj.unitPrice
+                                    )
+                                    onShowMessage("تم استدعاء ذرعة المشروع المحفوظة للتعديل")
+                                }
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                         testTag = "fh_project_select"
                     )
+                    val selectedProj = projects.firstOrNull { it.id == selectedProjectId }
+                    if (selectedProj != null && (selectedProj.rooms.isNotEmpty() || selectedProj.openings.isNotEmpty())) {
+                        Surface(
+                            onClick = {
+                                toolsVm.loadFullHouseFromProject(
+                                    rooms = selectedProj.parsedRooms(),
+                                    openings = selectedProj.parsedOpenings(),
+                                    deductionModeCode = selectedProj.deductionMode,
+                                    unitPrice = selectedProj.unitPrice
+                                )
+                                onShowMessage("تم تحميل ذرعة المشروع (${selectedProj.name})")
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(1.dp, wade.neonCyan.copy(alpha = 0.4f)),
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("fh_load_project_button")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.FileDownload, contentDescription = "تحميل ذرعة المشروع", tint = wade.neonCyan)
+                            }
+                        }
+                    }
                     Surface(
                         onClick = {
                             val pid = selectedProjectId
@@ -587,7 +632,7 @@ private fun MultiplierRow(
         Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
         BasicTextField(
             value = value,
-            onValueChange = { v -> onValueChange(v.filter { it.isDigit() }.take(3)) },
+            onValueChange = { v -> onValueChange(normalizeNumericInput(v, allowDecimal = false).take(3)) },
             singleLine = true,
             textStyle = DigitalTechnicalStyle.copy(
                 color = accentColor,
@@ -605,7 +650,12 @@ private fun MultiplierRow(
 }
 
 @Composable
-private fun LogItemRow(label: String, value: String, color: Color) {
+private fun LogItemRow(
+    label: String,
+    value: String,
+    color: Color,
+    onDelete: () -> Unit
+) {
     val wade = LocalWadeColors.current
     Surface(
         shape = RoundedCornerShape(10.dp),
@@ -616,12 +666,22 @@ private fun LogItemRow(label: String, value: String, color: Color) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = label, style = MaterialTheme.typography.bodySmall, color = color)
-            Text(text = value, style = DigitalTechnicalStyle, color = color)
+            Text(text = label, style = MaterialTheme.typography.bodySmall, color = color, modifier = Modifier.weight(1f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(text = value, style = DigitalTechnicalStyle, color = color)
+                IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.action_delete),
+                        tint = wade.errorRed.copy(alpha = 0.8f),
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
         }
     }
 }

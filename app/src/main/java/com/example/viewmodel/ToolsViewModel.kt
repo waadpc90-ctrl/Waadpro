@@ -189,6 +189,38 @@ class ToolsViewModel : ViewModel() {
         return true
     }
 
+    fun removeRoomAt(index: Int) {
+        _fullHouse.update { st ->
+            if (index !in st.rooms.indices) st
+            else st.copy(rooms = st.rooms.toMutableList().apply { removeAt(index) })
+        }
+    }
+
+    fun removeOpeningAt(index: Int) {
+        _fullHouse.update { st ->
+            if (index !in st.openings.indices) st
+            else st.copy(openings = st.openings.toMutableList().apply { removeAt(index) })
+        }
+    }
+
+    fun loadFullHouseFromProject(
+        rooms: List<RoomMeasurement>,
+        openings: List<OpeningDeduction>,
+        deductionModeCode: String,
+        unitPrice: Double
+    ) {
+        _fullHouse.update {
+            it.copy(
+                rooms = rooms,
+                openings = openings,
+                deductionMode = DeductionMode.fromCode(deductionModeCode),
+                unitPrice = if (unitPrice > 0.0) {
+                    if (unitPrice % 1.0 == 0.0) unitPrice.toLong().toString() else unitPrice.toString()
+                } else it.unitPrice
+            )
+        }
+    }
+
     fun resetFullHouse() {
         _fullHouse.update {
             it.copy(rooms = emptyList(), openings = emptyList(), roomLength = "", roomWidth = "", wallLength = "")
@@ -323,6 +355,23 @@ class ToolsViewModel : ViewModel() {
         if (len <= 0.0) return false
         _quickWall.update { it.copy(lengths = it.lengths + len, currentLengthInput = "") }
         return true
+    }
+    fun removeQuickWallLengthAt(index: Int) {
+        _quickWall.update { st ->
+            if (index !in st.lengths.indices) st
+            else st.copy(lengths = st.lengths.toMutableList().apply { removeAt(index) })
+        }
+    }
+    fun transferQuickWallToFullHouse(): String? {
+        val st = _quickWall.value
+        val h = st.fixedHeight.toDoubleOrNull() ?: 0.0
+        val totalLen = st.lengths.sum()
+        if (h <= 0.0) return "يرجى إدخال ارتفاع الجدران أولاً"
+        if (totalLen <= 0.0) return "يرجى إضافة طول جدار واحد على الأقل"
+        val area = totalLen * h
+        val item = RoomMeasurement("جدار", totalLen, h, 0.0, 1, area)
+        _fullHouse.update { it.copy(rooms = listOf(item) + it.rooms) }
+        return null
     }
     fun clearQuickWalls() = _quickWall.update { it.copy(lengths = emptyList(), currentLengthInput = "") }
 

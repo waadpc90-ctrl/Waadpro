@@ -109,6 +109,7 @@ fun SettingsDialog(
     onWasteChange: (Int) -> Unit,
     onExportJsonClick: () -> Unit,
     onImportJsonClick: () -> Unit,
+    onExportApkClick: () -> Unit = {},
     onSignOutClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -157,6 +158,20 @@ fun SettingsDialog(
                 }
 
                 HorizontalDivider(color = wade.glassBorder)
+
+                Button(
+                    onClick = onExportApkClick,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = wade.dataYellow, contentColor = Color(0xFF0B111E)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("settings_export_apk")
+                ) {
+                    Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("استخراج وحفظ ملف WadePro.apk")
+                }
 
                 OutlinedButton(
                     onClick = onExportJsonClick,

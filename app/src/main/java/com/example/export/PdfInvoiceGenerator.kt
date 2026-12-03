@@ -88,7 +88,10 @@ object PdfInvoiceGenerator {
             putExtra(Intent.EXTRA_SUBJECT, "كشف كميات - ${project.name}")
             putExtra(Intent.EXTRA_TEXT, report)
         }
-        context.startActivity(Intent.createChooser(intent, "مشاركة تقرير المشروع"))
+        try {
+            context.startActivity(Intent.createChooser(intent, "مشاركة تقرير المشروع"))
+        } catch (_: Exception) {
+        }
     }
 
     fun printOrSavePdf(context: Context, project: ProjectDocument, fallbackCurrency: String) {
@@ -109,7 +112,7 @@ object PdfInvoiceGenerator {
                 }
                 val info = PrintDocumentInfo.Builder("$jobName.pdf")
                     .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
-                    .setPageCount(1)
+                    .setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)
                     .build()
                 callback.onLayoutFinished(info, true)
             }
@@ -136,34 +139,32 @@ object PdfInvoiceGenerator {
     }
 
     fun sharePdfFile(context: Context, project: ProjectDocument, fallbackCurrency: String) {
-        val dir = File(context.cacheDir, "pdfs").apply { mkdirs() }
-        val file = File(dir, "wade_invoice_${System.currentTimeMillis()}.pdf")
-        val pdf = createPdfDocument(project, fallbackCurrency)
         try {
-            FileOutputStream(file).use { pdf.writeTo(it) }
-        } finally {
-            pdf.close()
+            val dir = File(context.cacheDir, "pdfs").apply { mkdirs() }
+            val file = File(dir, "wade_invoice_${System.currentTimeMillis()}.pdf")
+            val pdf = createPdfDocument(project, fallbackCurrency)
+            try {
+                FileOutputStream(file).use { pdf.writeTo(it) }
+            } finally {
+                pdf.close()
+            }
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(intent, "مشاركة فاتورة PDF"))
+        } catch (_: Exception) {
         }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "application/pdf"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(Intent.createChooser(intent, "مشاركة فاتورة PDF"))
     }
 
     private fun createPdfDocument(project: ProjectDocument, fallbackCurrency: String): PdfDocument {
         val pdf = PdfDocument()
         val pageWidth = 595
         val pageHeight = 842
-        val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create()
-        val page = pdf.startPage(pageInfo)
-        val canvas = page.canvas
-
         val rightX = pageWidth - 40f
         val leftX = 40f
-        var y = 55f
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#0F172A")
@@ -199,6 +200,29 @@ object PdfInvoiceGenerator {
         }
         val headerBg = Paint().apply { color = Color.parseColor("#F1F5F9") }
 
+        var pageNumber = 1
+        var currentPage = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+        var canvas = currentPage.canvas
+        var y = 55f
+
+        fun finishCurrentPageFooter() {
+            val footerY = pageHeight - 40f
+            canvas.drawLine(leftX, footerY - 16f, rightX, footerY - 16f, linePaint)
+            canvas.drawText("التوقيع: ......................", rightX, footerY, bodyRight)
+            canvas.drawText("Wade Pro App — صفحة $pageNumber", leftX, footerY, bodyLeft)
+            pdf.finishPage(currentPage)
+        }
+
+        fun ensureSpace(requiredHeight: Float) {
+            if (y + requiredHeight > pageHeight - 75f) {
+                finishCurrentPageFooter()
+                pageNumber++
+                currentPage = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+                canvas = currentPage.canvas
+                y = 55f
+            }
+        }
+
         canvas.drawText("فاتورة / كشف كميات هندسي", pageWidth / 2f, y, titlePaint)
         y += 20f
         canvas.drawText("WADE PRO ENGINEERING", pageWidth / 2f, y, subPaint)
@@ -217,6 +241,7 @@ object PdfInvoiceGenerator {
         val fmt = NumberFormat.getNumberInstance(Locale.US)
 
         if (rooms.isNotEmpty()) {
+            ensureSpace(40f)
             canvas.drawRect(leftX, y - 16f, rightX, y + 10f, headerBg)
             canvas.drawText("البيان والأبعاد", rightX - 8f, y + 2f, bodyBoldRight)
             canvas.drawText("المساحة", leftX + 8f, y + 2f, bodyLeft.apply { typeface = Typeface.DEFAULT_BOLD })
@@ -224,7 +249,7 @@ object PdfInvoiceGenerator {
             y += 26f
 
             rooms.forEach { r ->
-                if (y > pageHeight - 100f) return@forEach
+                ensureSpace(28f)
                 val desc = if (r.type == "غرفة") {
                     "غرفة (${r.length} × ${r.width}) ارتفاع ${r.height}"
                 } else {
@@ -239,7 +264,7 @@ object PdfInvoiceGenerator {
             }
 
             openings.forEach { o ->
-                if (y > pageHeight - 100f) return@forEach
+                ensureSpace(26f)
                 val redPaint = Paint(bodyRight).apply { color = Color.parseColor("#DC2626") }
                 val redLeft = Paint(bodyLeft).apply { color = Color.parseColor("#DC2626") }
                 val cnt = if (o.count > 1) " ×${o.count}" else ""
@@ -248,6 +273,7 @@ object PdfInvoiceGenerator {
                 y += 22f
             }
 
+            ensureSpace(36f)
             y += 6f
             canvas.drawRect(leftX, y - 16f, rightX, y + 12f, Paint().apply { color = Color.parseColor("#DCFCE7") })
             canvas.drawText("الصافي الإجمالي للمساحة", rightX - 8f, y + 2f, bodyBoldRight)
@@ -263,6 +289,7 @@ object PdfInvoiceGenerator {
             y += 28f
 
             if (project.totalCost > 0.0) {
+                ensureSpace(36f)
                 canvas.drawRect(leftX, y - 16f, rightX, y + 12f, Paint().apply { color = Color.parseColor("#FEF3C7") })
                 canvas.drawText("الكلفة الإجمالية للذرعة", rightX - 8f, y + 2f, bodyBoldRight)
                 canvas.drawText(
@@ -278,24 +305,20 @@ object PdfInvoiceGenerator {
             }
         }
 
-        if (materials.isNotEmpty() && y < pageHeight - 120f) {
+        if (materials.isNotEmpty()) {
+            ensureSpace(45f)
             canvas.drawRect(leftX, y - 16f, rightX, y + 10f, headerBg)
             canvas.drawText("المواد والتجهيزات المقدرة", rightX - 8f, y + 2f, bodyBoldRight)
             y += 26f
 
             materials.values.forEach { m ->
-                if (y > pageHeight - 80f) return@forEach
+                ensureSpace(26f)
                 canvas.drawText("${m.title}: ${m.summary}", rightX - 6f, y, bodyRight)
                 y += 22f
             }
         }
 
-        val footerY = pageHeight - 45f
-        canvas.drawLine(leftX, footerY - 16f, rightX, footerY - 16f, linePaint)
-        canvas.drawText("التوقيع: ......................", rightX, footerY, bodyRight)
-        canvas.drawText("Wade Pro App", leftX, footerY, bodyLeft)
-
-        pdf.finishPage(page)
+        finishCurrentPageFooter()
         return pdf
     }
 }

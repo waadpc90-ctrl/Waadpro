@@ -4,7 +4,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,9 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -61,7 +61,6 @@ import com.example.ui.components.ProjectSelectorDropdown
 import com.example.ui.theme.LocalWadeColors
 import com.example.viewmodel.SketchUiState
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -85,9 +84,49 @@ fun SketchTabScreen(
     val wade = LocalWadeColors.current
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var startNormalized by remember { mutableStateOf<Offset?>(null) }
+    var dragCurrentNormalized by remember { mutableStateOf<Offset?>(null) }
     var pendingSegment by remember { mutableStateOf<Pair<Offset, Offset>?>(null) }
     var lengthInput by remember { mutableStateOf("") }
     var selectedProjectId by remember { mutableStateOf<String?>(null) }
+
+    fun snapToVertexOrAngle(
+        rawNorm: Offset,
+        anchorNorm: Offset?,
+        w: Float,
+        h: Float
+    ): Offset {
+        // 1. Magnetic snap to any existing endpoint within 24px
+        val snapRadiusPx = 28f
+        for (line in sketchState.lines) {
+            val v1 = Offset(line.x1, line.y1)
+            val v2 = Offset(line.x2, line.y2)
+            if (hypot((rawNorm.x - v1.x) * w, (rawNorm.y - v1.y) * h) <= snapRadiusPx) return v1
+            if (hypot((rawNorm.x - v2.x) * w, (rawNorm.y - v2.y) * h) <= snapRadiusPx) return v2
+        }
+        // 2. Angle snap (45°/90°) relative to anchor if enabled
+        if (sketchState.snapEnabled && anchorNorm != null) {
+            val dx = (rawNorm.x - anchorNorm.x) * w
+            val dy = (rawNorm.y - anchorNorm.y) * h
+            val dist = hypot(dx, dy)
+            val angle = atan2(dy.toDouble(), dx.toDouble())
+            val snappedAngle = round(angle / (Math.PI / 4.0)) * (Math.PI / 4.0)
+            return Offset(
+                (anchorNorm.x + (cos(snappedAngle).toFloat() * dist) / w).coerceIn(0.02f, 0.98f),
+                (anchorNorm.y + (sin(snappedAngle).toFloat() * dist) / h).coerceIn(0.02f, 0.98f)
+            )
+        }
+        return rawNorm
+    }
+
+    fun finishSegment(p1: Offset, p2: Offset, w: Float, h: Float) {
+        if (hypot((p2.x - p1.x) * w, (p2.y - p1.y) * h) < 14f) return
+        pendingSegment = p1 to p2
+        lengthInput = if (currentLaserMeters > 0.0) {
+            String.format(Locale.US, "%.2f", currentLaserMeters)
+        } else {
+            ""
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -109,7 +148,12 @@ fun SketchTabScreen(
                 ) {
                     IconButton(
                         onClick = {
-                            if (startNormalized != null) startNormalized = null else onUndo()
+                            if (startNormalized != null) {
+                                startNormalized = null
+                                dragCurrentNormalized = null
+                            } else {
+                                onUndo()
+                            }
                         },
                         modifier = Modifier
                             .size(48.dp)
@@ -129,6 +173,7 @@ fun SketchTabScreen(
                     IconButton(
                         onClick = {
                             startNormalized = null
+                            dragCurrentNormalized = null
                             onClear()
                         },
                         modifier = Modifier
@@ -172,41 +217,67 @@ fun SketchTabScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .onSizeChanged { canvasSize = it }
-                        .pointerInput(sketchState.snapEnabled, canvasSize, currentLaserMeters) {
+                        .pointerInput(sketchState.snapEnabled, sketchState.lines, canvasSize, currentLaserMeters) {
                             detectTapGestures { tapOffset ->
                                 if (canvasSize.width == 0 || canvasSize.height == 0) return@detectTapGestures
                                 val w = canvasSize.width.toFloat()
                                 val h = canvasSize.height.toFloat()
-                                val normTap = Offset(
-                                    (tapOffset.x / w).coerceIn(0f, 1f),
-                                    (tapOffset.y / h).coerceIn(0f, 1f)
+                                val rawNorm = Offset(
+                                    (tapOffset.x / w).coerceIn(0.02f, 0.98f),
+                                    (tapOffset.y / h).coerceIn(0.02f, 0.98f)
                                 )
                                 val currentStart = startNormalized
                                 if (currentStart == null) {
-                                    startNormalized = normTap
+                                    startNormalized = snapToVertexOrAngle(rawNorm, null, w, h)
                                 } else {
-                                    val snappedEnd = if (sketchState.snapEnabled) {
-                                        val dx = (normTap.x - currentStart.x) * w
-                                        val dy = (normTap.y - currentStart.y) * h
-                                        val dist = hypot(dx, dy)
-                                        val angle = atan2(dy.toDouble(), dx.toDouble())
-                                        val snappedAngle = round(angle / (Math.PI / 4.0)) * (Math.PI / 4.0)
-                                        Offset(
-                                            (currentStart.x + (cos(snappedAngle).toFloat() * dist) / w).coerceIn(0.02f, 0.98f),
-                                            (currentStart.y + (sin(snappedAngle).toFloat() * dist) / h).coerceIn(0.02f, 0.98f)
-                                        )
-                                    } else {
-                                        normTap
-                                    }
-                                    pendingSegment = currentStart to snappedEnd
-                                    lengthInput = if (currentLaserMeters > 0.0) {
-                                        String.format(Locale.US, "%.2f", currentLaserMeters)
-                                    } else {
-                                        ""
-                                    }
+                                    val snappedEnd = snapToVertexOrAngle(rawNorm, currentStart, w, h)
                                     startNormalized = null
+                                    dragCurrentNormalized = null
+                                    finishSegment(currentStart, snappedEnd, w, h)
                                 }
                             }
+                        }
+                        .pointerInput(sketchState.snapEnabled, sketchState.lines, canvasSize, currentLaserMeters) {
+                            detectDragGestures(
+                                onDragStart = { startOffset ->
+                                    if (canvasSize.width == 0 || canvasSize.height == 0) return@detectDragGestures
+                                    val w = canvasSize.width.toFloat()
+                                    val h = canvasSize.height.toFloat()
+                                    val rawNorm = Offset(
+                                        (startOffset.x / w).coerceIn(0.02f, 0.98f),
+                                        (startOffset.y / h).coerceIn(0.02f, 0.98f)
+                                    )
+                                    val snappedStart = snapToVertexOrAngle(rawNorm, null, w, h)
+                                    startNormalized = snappedStart
+                                    dragCurrentNormalized = snappedStart
+                                },
+                                onDrag = { change, _ ->
+                                    if (canvasSize.width == 0 || canvasSize.height == 0) return@detectDragGestures
+                                    change.consume()
+                                    val w = canvasSize.width.toFloat()
+                                    val h = canvasSize.height.toFloat()
+                                    val rawNorm = Offset(
+                                        (change.position.x / w).coerceIn(0.02f, 0.98f),
+                                        (change.position.y / h).coerceIn(0.02f, 0.98f)
+                                    )
+                                    dragCurrentNormalized = snapToVertexOrAngle(rawNorm, startNormalized, w, h)
+                                },
+                                onDragEnd = {
+                                    val w = canvasSize.width.toFloat()
+                                    val h = canvasSize.height.toFloat()
+                                    val s = startNormalized
+                                    val e = dragCurrentNormalized
+                                    startNormalized = null
+                                    dragCurrentNormalized = null
+                                    if (s != null && e != null && w > 0f && h > 0f) {
+                                        finishSegment(s, e, w, h)
+                                    }
+                                },
+                                onDragCancel = {
+                                    startNormalized = null
+                                    dragCurrentNormalized = null
+                                }
+                            )
                         }
                         .testTag("sketch_canvas")
                 ) {
@@ -263,8 +334,25 @@ fun SketchTabScreen(
                         drawContext.canvas.nativeCanvas.drawText(label, mx, my - 4f, textPaint)
                     }
 
-                    startNormalized?.let { st ->
+                    // Live drag preview line
+                    val st = startNormalized
+                    val cur = dragCurrentNormalized
+                    if (st != null && cur != null && st != cur) {
                         val sp = Offset(st.x * size.width, st.y * size.height)
+                        val ep = Offset(cur.x * size.width, cur.y * size.height)
+                        drawLine(
+                            color = wade.neonCyan,
+                            start = sp,
+                            end = ep,
+                            strokeWidth = 3.dp.toPx(),
+                            cap = StrokeCap.Round,
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f))
+                        )
+                        drawCircle(wade.neonCyan, radius = 6.dp.toPx(), center = ep)
+                    }
+
+                    startNormalized?.let { anchor ->
+                        val sp = Offset(anchor.x * size.width, anchor.y * size.height)
                         drawCircle(wade.errorRed, radius = 8.dp.toPx(), center = sp)
                         drawCircle(Color.White, radius = 3.dp.toPx(), center = sp)
                     }
@@ -302,7 +390,7 @@ fun SketchTabScreen(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = if (startNormalized == null) {
-                        "انقر لتحديد نقطة البداية، ثم انقر لنقطة النهاية لإدخال الطول المقاس."
+                        "اسحب بإصبعك لرسم ضلع مباشرة، أو انقر للبداية والنهاية (مع التقاط مغناطيسي للزوايا)."
                     } else {
                         "تم تحديد نقطة البداية (الأحمر) — انقر الآن لتحديد نهاية الضلع."
                     },

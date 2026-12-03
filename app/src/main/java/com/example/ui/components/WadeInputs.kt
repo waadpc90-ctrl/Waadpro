@@ -52,6 +52,31 @@ import com.example.data.ProjectDocument
 import com.example.ui.theme.DigitalTechnicalStyle
 import com.example.ui.theme.LocalWadeColors
 
+fun normalizeNumericInput(raw: String, allowDecimal: Boolean = true): String {
+    val sb = StringBuilder(raw.length)
+    var hasDot = false
+    for (ch in raw) {
+        val mapped: Char? = when (ch) {
+            in '0'..'9' -> ch
+            in '\u0660'..'\u0669' -> ('0'.code + (ch.code - '\u0660'.code)).toChar()
+            in '\u06F0'..'\u06F9' -> ('0'.code + (ch.code - '\u06F0'.code)).toChar()
+            '.', ',', '\u066B', '\u066C' -> if (allowDecimal) '.' else null
+            else -> null
+        }
+        if (mapped != null) {
+            if (mapped == '.') {
+                if (!hasDot) {
+                    hasDot = true
+                    sb.append('.')
+                }
+            } else {
+                sb.append(mapped)
+            }
+        }
+    }
+    return sb.toString()
+}
+
 @Composable
 fun LaserInputField(
     value: String,
@@ -106,8 +131,7 @@ fun LaserInputField(
             BasicTextField(
                 value = value,
                 onValueChange = { input ->
-                    val filtered = input.filter { it.isDigit() || it == '.' }
-                    if (filtered.count { it == '.' } <= 1) onValueChange(filtered)
+                    onValueChange(normalizeNumericInput(input, allowDecimal = true))
                 },
                 singleLine = true,
                 textStyle = DigitalTechnicalStyle.copy(

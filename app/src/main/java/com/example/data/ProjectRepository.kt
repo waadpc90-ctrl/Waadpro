@@ -429,40 +429,44 @@ class ProjectRepository(
                 val obj = arr.getJSONObject(i)
                 val name = obj.optString("name").trim().take(120)
                 if (name.isEmpty()) continue
-                val dateLabel = obj.optString("dateLabel", SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date()))
-                    .take(40).ifBlank { "2026/11/30" }
+                val fallbackDate = SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date())
+                val rawDate = obj.optString("dateLabel").ifBlank { obj.optString("date", fallbackDate) }
+                val dateLabel = rawDate.take(40).ifBlank { fallbackDate }
                 val currency = if (obj.optString("currency") == "USD") "USD" else "IQD"
                 val deductionMode = DeductionMode.fromCode(obj.optString("deductionMode", "full")).code
 
+                val legacyMeas = obj.optJSONObject("measurements")
+                val legacyDetails = legacyMeas?.optJSONObject("details")
+
                 val roomsList = mutableListOf<Map<String, Any>>()
-                val roomsArr = obj.optJSONArray("rooms")
+                val roomsArr = obj.optJSONArray("rooms") ?: legacyDetails?.optJSONArray("rooms")
                 if (roomsArr != null) {
                     for (j in 0 until minOf(roomsArr.length(), 200)) {
                         val r = roomsArr.getJSONObject(j)
                         roomsList.add(
                             RoomMeasurement(
                                 type = r.optString("type", "غرفة"),
-                                length = r.optDouble("length", r.optDouble("l", 0.0)),
-                                width = r.optDouble("width", r.optDouble("w", 0.0)),
-                                height = r.optDouble("height", r.optDouble("h", 0.0)),
-                                count = r.optInt("count", 1),
-                                area = r.optDouble("area", 0.0)
+                                length = r.optDouble("length", r.optDouble("l", 0.0)).coerceAtLeast(0.0),
+                                width = r.optDouble("width", r.optDouble("w", 0.0)).coerceAtLeast(0.0),
+                                height = r.optDouble("height", r.optDouble("h", 0.0)).coerceAtLeast(0.0),
+                                count = r.optInt("count", 1).coerceAtLeast(1),
+                                area = r.optDouble("area", 0.0).coerceAtLeast(0.0)
                             ).toFirestoreMap()
                         )
                     }
                 }
 
                 val openingsList = mutableListOf<Map<String, Any>>()
-                val opArr = obj.optJSONArray("openings")
+                val opArr = obj.optJSONArray("openings") ?: legacyDetails?.optJSONArray("openings")
                 if (opArr != null) {
                     for (j in 0 until minOf(opArr.length(), 200)) {
                         val o = opArr.getJSONObject(j)
                         openingsList.add(
                             OpeningDeduction(
-                                width = o.optDouble("width", o.optDouble("w", 0.0)),
-                                height = o.optDouble("height", o.optDouble("h", 0.0)),
-                                count = o.optInt("count", 1),
-                                area = o.optDouble("area", 0.0)
+                                width = o.optDouble("width", o.optDouble("w", 0.0)).coerceAtLeast(0.0),
+                                height = o.optDouble("height", o.optDouble("h", 0.0)).coerceAtLeast(0.0),
+                                count = o.optInt("count", 1).coerceAtLeast(1),
+                                area = o.optDouble("area", 0.0).coerceAtLeast(0.0)
                             ).toFirestoreMap()
                         )
                     }
@@ -475,12 +479,32 @@ class ProjectRepository(
                     while (keys.hasNext() && materialsMap.size < 10) {
                         val k = keys.next()
                         val m = matObj.optJSONObject(k) ?: continue
+                        val legacyType = m.optString("type", k)
+                        val title = m.optString("title").ifBlank {
+                            when (legacyType) {
+                                "brick" -> "طابوق (${m.optInt("brickType", 24)} سم)"
+                                "paint" -> "صبغ"
+                                "conc", "concrete" -> "خرسانة صب"
+                                "gypsum" -> "سقوف ثانوية"
+                                "block" -> "بلوك بناء"
+                                else -> "كاشي / سيراميك"
+                            }
+                        }
+                        val summary = m.optString("summary").ifBlank {
+                            when (legacyType) {
+                                "brick" -> "${m.optInt("count")} طابوقة | أسمنت: ${m.optInt("cem")} كيس"
+                                "paint" -> "${m.optInt("gal")} غالون"
+                                "conc", "concrete" -> "${m.optString("vol")} m³ | أسمنت: ${m.optInt("cem")} كيس"
+                                "gypsum" -> "${m.optInt("tiles")} بلاطة"
+                                else -> "${m.optInt("count", m.optInt("pcs", 0))} قطعة"
+                            }
+                        }
                         materialsMap[k] = mapOf(
                             "categoryKey" to m.optString("categoryKey", k),
-                            "title" to m.optString("title", k),
-                            "summary" to m.optString("summary", ""),
-                            "primaryLabel" to m.optString("primaryLabel", ""),
-                            "primaryValue" to m.optString("primaryValue", "")
+                            "title" to title,
+                            "summary" to summary,
+                            "primaryLabel" to m.optString("primaryLabel", title),
+                            "primaryValue" to m.optString("primaryValue", summary)
                         )
                     }
                 }
@@ -496,11 +520,22 @@ class ProjectRepository(
                                 y1 = s.optDouble("y1", 0.0).toFloat(),
                                 x2 = s.optDouble("x2", 0.0).toFloat(),
                                 y2 = s.optDouble("y2", 0.0).toFloat(),
-                                lengthMeters = s.optDouble("lengthMeters", 0.0)
+                                lengthMeters = s.optDouble("lengthMeters", s.optDouble("len", 0.0)).coerceAtLeast(0.0)
                             ).toFirestoreMap()
                         )
                     }
                 }
+
+                val legacyCosts = obj.optJSONObject("costs")
+                val netArea = obj.optDouble("netArea", legacyMeas?.optDouble("net", 0.0) ?: 0.0).coerceAtLeast(0.0)
+                val unitPrice = obj.optDouble(
+                    "unitPrice",
+                    legacyCosts?.optString("full_house_unit")?.replace(",", "")?.toDoubleOrNull() ?: 0.0
+                ).coerceAtLeast(0.0)
+                val totalCost = obj.optDouble(
+                    "totalCost",
+                    legacyCosts?.optString("full_house_total")?.replace(",", "")?.toDoubleOrNull() ?: (netArea * unitPrice)
+                ).coerceAtLeast(0.0)
 
                 val docRef = db.collection("users").document(uid).collection("projects").document()
                 docRef.set(
@@ -508,9 +543,9 @@ class ProjectRepository(
                         "userId" to uid,
                         "name" to name,
                         "dateLabel" to dateLabel,
-                        "netArea" to obj.optDouble("netArea", 0.0).coerceAtLeast(0.0),
-                        "unitPrice" to obj.optDouble("unitPrice", 0.0).coerceAtLeast(0.0),
-                        "totalCost" to obj.optDouble("totalCost", 0.0).coerceAtLeast(0.0),
+                        "netArea" to netArea,
+                        "unitPrice" to unitPrice,
+                        "totalCost" to totalCost,
                         "currency" to currency,
                         "deductionMode" to deductionMode,
                         "rooms" to roomsList,
@@ -522,17 +557,19 @@ class ProjectRepository(
                     )
                 ).await()
 
-                val notesArr = obj.optJSONArray("notes")
+                val notesArr = obj.optJSONArray("notes") ?: obj.optJSONArray("chat")
                 if (notesArr != null) {
                     for (j in 0 until notesArr.length()) {
                         val n = notesArr.getJSONObject(j)
                         val type = if (n.optString("type") == "image") "image" else "text"
-                        val content = n.optString("content")
-                        if (content.isBlank()) continue
+                        val rawContent = n.optString("content")
+                        if (rawContent.isBlank()) continue
+                        val cleanContent = rawContent.removePrefix("data:image/jpeg;base64,")
+                            .removePrefix("data:image/png;base64,")
                         if (type == "text") {
-                            addTextNote(uid, docRef.id, content)
+                            addTextNote(uid, docRef.id, cleanContent)
                         } else {
-                            addImageNote(uid, docRef.id, content, n.optString("caption", ""))
+                            addImageNote(uid, docRef.id, cleanContent, n.optString("caption", ""))
                         }
                     }
                 }
