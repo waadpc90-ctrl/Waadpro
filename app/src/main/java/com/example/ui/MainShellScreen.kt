@@ -194,14 +194,19 @@ fun MainShellScreen(
         ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
     ) { uri ->
         if (uri != null) {
-            try {
-                val srcApk = java.io.File(context.applicationInfo.sourceDir)
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    srcApk.inputStream().use { input -> input.copyTo(out) }
+            scope.launch {
+                val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    try {
+                        val srcApk = java.io.File(context.applicationInfo.sourceDir)
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            srcApk.inputStream().use { input -> input.copyTo(out) }
+                        }
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
                 }
-                showToast("تم حفظ ملف WadePro.apk بنجاح")
-            } catch (_: Exception) {
-                showToast("تعذر استخراج ملف APK")
+                showToast(if (ok) "تم حفظ ملف WadePro.apk بنجاح" else "تعذر استخراج ملف APK")
             }
         }
     }

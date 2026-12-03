@@ -5,21 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تثبيت تطبيق Wade Pro APK</title>
 <style>
-  body { background:#0B111E; color:#F1F5F9; font-family:system-ui,sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:20px; box-sizing:border-box; }
-  .card { background:#151F32; border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:28px 22px; max-width:420px; width:100%; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.5); }
+  * { box-sizing: border-box; }
+  body { background:#0B111E; color:#F1F5F9; font-family:system-ui,-apple-system,sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:16px; }
+  .card { background:#151F32; border:1px solid rgba(56,189,248,0.35); border-radius:20px; padding:24px 20px; max-width:440px; width:100%; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.55); }
   h1 { color:#38BDF8; font-size:22px; margin:0 0 8px; }
-  p { color:#94A3B8; font-size:14px; line-height:1.6; margin:0 0 20px; }
-  .btn { background:#F59E0B; color:#0B111E; border:none; border-radius:14px; padding:16px 24px; font-size:17px; font-weight:800; cursor:pointer; width:100%; display:block; text-decoration:none; box-sizing:border-box; }
-  .meta { margin-top:14px; font-size:12px; color:#64748B; }
+  p { color:#94A3B8; font-size:14px; line-height:1.65; margin:0 0 16px; }
+  .btn { background:#F59E0B; color:#0B111E; border:none; border-radius:14px; padding:15px 20px; font-size:16px; font-weight:800; cursor:pointer; width:100%; display:block; text-decoration:none; margin-top:10px; }
+  .btn-blue { background:#0284C7; color:#FFFFFF; }
+  .btn-outline { background:transparent; color:#38BDF8; border:1px solid rgba(56,189,248,0.5); }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .hidden { display:none !important; }
+  .status { margin-top:14px; padding:12px; border-radius:12px; background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.2); font-size:13px; color:#CBD5E1; line-height:1.6; }
+  .ok { color:#34D399; border-color:rgba(52,211,153,0.4); }
+  .warn { color:#FBBF24; border-color:rgba(251,191,36,0.4); }
+  .err { color:#F87171; border-color:rgba(248,113,113,0.4); }
+  .hint { margin-top:12px; font-size:12px; color:#94A3B8; text-align:right; background:rgba(2,132,199,0.1); padding:10px 12px; border-radius:10px; line-height:1.6; }
 </style>
 </head>
 <body>
   <div class="card">
     <h1>WADE PRO V42 — APK</h1>
-    <p>اضغط على الزر أدناه لاستخراج وتنزيل ملف التثبيت الرسمي <b>WadePro.apk</b> مباشرة على هاتفك.</p>
-    <button class="btn" onclick="downloadApk()">تنزيل ملف WadePro.apk الآن</button>
-    <div class="meta" id="status">الحجم: 17.4 MB (11 أجزاء مدمجة)</div>
+    <p id="subtitle">جاري فحص أجزاء ملف التطبيق (17.4 MB)...</p>
+
+    <div id="pickerSection" class="hidden">
+      <div class="hint">
+        <b>ملاحظة للهواتف:</b> نظام أندرويد يمنع المتصفح من قراءة المجلدات تلقائياً عند فتح الملف مباشرة.<br>
+        1) اضغط الزر الأزرق أدناه.<br>
+        2) ادخل إلى مجلد <b>apk_parts</b>.<br>
+        3) اختر <b>تحديد الكل</b> (11 ملفات) ثم <b>فتح</b>.
+      </div>
+      <label class="btn btn-blue" for="partsInput">اختيار ملفات مجلد apk_parts (11 ملفات)</label>
+      <input id="partsInput" type="file" multiple accept=".js,text/javascript,application/javascript,*/*" class="hidden">
+    </div>
+
+    <a id="downloadLink" class="btn hidden" href="#" download="WadePro.apk">تنزيل ملف WadePro.apk الآن</a>
+    <button id="shareBtn" class="btn btn-outline hidden" type="button">حفظ أو مشاركة WadePro.apk</button>
+
+    <div class="status" id="status">الحجم المتوقع: 17.4 MB (11 أجزاء)</div>
+    <div class="hint">
+      <b>تنبيه مهم:</b> افتح هذه الصفحة عبر متصفح <b>Google Chrome</b> (كروم) وليس عبر «عارض HTML» الافتراضي في مدير الملفات.
+    </div>
   </div>
+
   <script src="apk_parts/apk_part_1.js"></script>
   <script src="apk_parts/apk_part_2.js"></script>
   <script src="apk_parts/apk_part_3.js"></script>
@@ -32,35 +59,115 @@
   <script src="apk_parts/apk_part_10.js"></script>
   <script src="apk_parts/apk_part_11.js"></script>
 <script>
-function downloadApk() {
-  const status = document.getElementById('status');
-  if (!window.APK_PARTS || window.APK_PARTS.length < 11) {
-    status.textContent = 'تأكد من فك ضغط مجلد apk_parts بجانب هذا الملف أولاً.';
+const EXPECTED_PARTS = 11;
+let readyBlob = null;
+let readyUrl = null;
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+function decodeBase64Chunk(b64) {
+  const clean = b64.replace(/\s+/g, '');
+  const bin = atob(clean);
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function buildApkFromMap(partsMap) {
+  try {
+    setStatus('جاري تجميع ملف WadePro.apk (انتظر ثوانٍ قليلة)...', 'warn');
+    const byteChunks = [];
+    let totalBytes = 0;
+    for (let i = 1; i <= EXPECTED_PARTS; i++) {
+      const partB64 = partsMap[i];
+      if (!partB64) {
+        setStatus('الجزء رقم ' + i + ' مفقود. تأكد من تحديد جميع ملفات مجلد apk_parts (' + EXPECTED_PARTS + ' ملفات).', 'err');
+        return;
+      }
+      const arr = decodeBase64Chunk(partB64);
+      byteChunks.push(arr);
+      totalBytes += arr.length;
+    }
+
+    // Verify ZIP/APK magic bytes: PK (0x50 0x4B 0x03 0x04)
+    const first = byteChunks[0];
+    if (!first || first[0] !== 0x50 || first[1] !== 0x4B || first[2] !== 0x03 || first[3] !== 0x04) {
+      setStatus('خطأ في تجميع الملف: الترويسة غير صالحة.', 'err');
+      return;
+    }
+
+    if (readyUrl) URL.revokeObjectURL(readyUrl);
+    readyBlob = new Blob(byteChunks, { type: 'application/vnd.android.package-archive' });
+    readyUrl = URL.createObjectURL(readyBlob);
+
+    const link = document.getElementById('downloadLink');
+    link.href = readyUrl;
+    link.download = 'WadePro.apk';
+    link.classList.remove('hidden');
+
+    document.getElementById('pickerSection').classList.add('hidden');
+    document.getElementById('subtitle').textContent = 'تم تجهيز ملف التطبيق بنجاح! اضغط الزر الذهبي للتنزيل.';
+    const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+    setStatus('جاهز للتنزيل! الحجم الفعلي: ' + mb + ' MB — اضغط «تنزيل ملف WadePro.apk الآن».', 'ok');
+
+    if (navigator.canShare && typeof File !== 'undefined') {
+      try {
+        const testFile = new File([readyBlob], 'WadePro.apk', { type: 'application/vnd.android.package-archive' });
+        if (navigator.canShare({ files: [testFile] })) {
+          const shareBtn = document.getElementById('shareBtn');
+          shareBtn.classList.remove('hidden');
+          shareBtn.onclick = async () => {
+            try {
+              await navigator.share({ title: 'WadePro.apk', files: [testFile] });
+            } catch (e) {}
+          };
+        }
+      } catch (e) {}
+    }
+  } catch (e) {
+    setStatus('حدث خطأ أثناء تجميع الملف: ' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+document.getElementById('partsInput').addEventListener('change', async (ev) => {
+  const files = Array.from(ev.target.files || []);
+  if (files.length < EXPECTED_PARTS) {
+    setStatus('تم اختيار ' + files.length + ' ملف فقط من أصل ' + EXPECTED_PARTS + '. يرجى تحديد جميع الملفات داخل مجلد apk_parts.', 'err');
     return;
   }
-  status.textContent = 'جاري تجميع واستخراج ملف WadePro.apk...';
-  setTimeout(() => {
-    const fullB64 = window.APK_PARTS.join('');
-    const bin = atob(fullB64);
-    const len = bin.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: 'application/vnd.android.package-archive' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'WadePro.apk';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    status.textContent = 'تم استخراج وتنزيل WadePro.apk بنجاح!';
-  }, 50);
-}
-window.onload = () => {
-  if (window.APK_PARTS && window.APK_PARTS.length === 11) {
-    setTimeout(downloadApk, 400);
+  setStatus('جاري قراءة ' + files.length + ' ملفات...', 'warn');
+  const map = {};
+  for (const f of files) {
+    const numMatch = f.name.match(/(\d+)/);
+    if (!numMatch) continue;
+    const idx = parseInt(numMatch[1], 10);
+    const text = await f.text();
+    const start = text.indexOf('"');
+    const end = text.lastIndexOf('"');
+    if (start !== -1 && end > start) {
+      map[idx] = text.substring(start + 1, end);
+    }
   }
-};
+  buildApkFromMap(map);
+});
+
+window.addEventListener('load', () => {
+  const loadedCount = window.APK_PARTS ? Object.keys(window.APK_PARTS).length : 0;
+  if (loadedCount === EXPECTED_PARTS) {
+    buildApkFromMap(window.APK_PARTS);
+  } else {
+    document.getElementById('subtitle').textContent = 'اختر ملفات مجلد apk_parts لاستخراج التطبيق على هاتفك:';
+    document.getElementById('pickerSection').classList.remove('hidden');
+    setStatus('لم يتمكن المتصفح من قراءة مجلد apk_parts تلقائياً بسبب قيود أندرويد (Loaded: ' + loadedCount + '/' + EXPECTED_PARTS + '). استخدم الزر الأزرق أعلاه.', 'warn');
+  }
+});
 </script>
 </body>
 </html>
