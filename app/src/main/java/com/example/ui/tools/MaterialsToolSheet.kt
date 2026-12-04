@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,7 +85,12 @@ fun MaterialsToolSheet(
 ) {
     BackHandler(onBack = onClose)
     val wade = LocalWadeColors.current
-    var selectedProjectId by remember(projects) { mutableStateOf(projects.firstOrNull()?.id) }
+    var selectedProjectId by remember { mutableStateOf(projects.firstOrNull()?.id) }
+    LaunchedEffect(projects) {
+        if (selectedProjectId == null || projects.none { it.id == selectedProjectId }) {
+            selectedProjectId = projects.firstOrNull()?.id
+        }
+    }
     var tileDropdownExpanded by remember { mutableStateOf(false) }
 
     fun snipeInto(setter: (String) -> Unit) {

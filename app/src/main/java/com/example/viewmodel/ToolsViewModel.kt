@@ -288,19 +288,19 @@ class ToolsViewModel : ViewModel() {
                 )
             }
             MaterialCategory.PAINT -> {
-                val gallons = ceil((area * st.paintLayers) / 35.0).toInt()
+                val gallons = ceil(((area * st.paintLayers) / 35.0) * wm).toInt()
                 MaterialEstimate(
                     categoryKey = MaterialCategory.PAINT.key,
                     title = "صبغ (${st.paintLayers} أوجه)",
                     summary = "$gallons غالون (5 لتر)",
-                    primaryLabel = "عدد الغالونات (5 لتر)",
+                    primaryLabel = "عدد الغالونات (+تلف $wastePercent%)",
                     primaryValue = "$gallons غالون",
                     extraLines = listOf("المساحة المغطاة" to "${String.format(Locale.US, "%.2f", area)} m²")
                 )
             }
             MaterialCategory.CONCRETE -> {
                 val th = (st.concreteThicknessMeters.toDoubleOrNull() ?: 0.1).coerceAtLeast(0.01)
-                val vol = area * th
+                val vol = area * th * wm
                 val volStr = String.format(Locale.US, "%.2f", vol)
                 val cement = ceil(vol * 7.0).toInt()
                 val sand = String.format(Locale.US, "%.2f", vol * 0.45)
@@ -309,7 +309,7 @@ class ToolsViewModel : ViewModel() {
                     categoryKey = MaterialCategory.CONCRETE.key,
                     title = "خرسانة صب",
                     summary = "$volStr m³ | أسمنت: $cement كيس | رمل: $sand m³ | حصى: $gravel m³",
-                    primaryLabel = "حجم الصب",
+                    primaryLabel = "حجم الصب (+تلف $wastePercent%)",
                     primaryValue = "$volStr m³",
                     extraLines = listOf(
                         "أسمنت" to "$cement كيس",

@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -92,8 +94,13 @@ fun CameraTabScreen(
         if (!granted) onShowMessage("صلاحية الكاميرا مطلوبة لتوثيق صور الموقع")
     }
 
-    var selectedProjectId by remember(projects) {
+    var selectedProjectId by remember {
         mutableStateOf(projects.firstOrNull()?.id)
+    }
+    LaunchedEffect(projects) {
+        if (selectedProjectId == null || projects.none { it.id == selectedProjectId }) {
+            selectedProjectId = projects.firstOrNull()?.id
+        }
     }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
@@ -288,13 +295,21 @@ fun CameraTabScreen(
 
     if (capturedBitmap != null) {
         val bmp = capturedBitmap!!
+        val previewBmp = remember(bmp, capturedRotation) {
+            if (capturedRotation != 0) {
+                val matrix = Matrix().apply { postRotate(capturedRotation.toFloat()) }
+                Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
+            } else {
+                bmp
+            }
+        }
         AlertDialog(
             onDismissRequest = { capturedBitmap = null },
             title = { Text("حفظ الصورة في المشروع") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Image(
-                        bitmap = bmp.asImageBitmap(),
+                        bitmap = previewBmp.asImageBitmap(),
                         contentDescription = stringResource(R.string.cd_capture_photo),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier

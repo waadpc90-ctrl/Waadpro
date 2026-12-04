@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +88,12 @@ fun FullHouseToolSheet(
 ) {
     BackHandler(onBack = onClose)
     val wade = LocalWadeColors.current
-    var selectedProjectId by remember(projects) { mutableStateOf(projects.firstOrNull()?.id) }
+    var selectedProjectId by remember { mutableStateOf(projects.firstOrNull()?.id) }
+    LaunchedEffect(projects) {
+        if (selectedProjectId == null || projects.none { it.id == selectedProjectId }) {
+            selectedProjectId = projects.firstOrNull()?.id
+        }
+    }
     var showUndoDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showDeductionMenu by remember { mutableStateOf(false) }

@@ -167,6 +167,24 @@ class BleLaserManager(private val context: Context) {
         }
 
         try {
+            val descriptorQueue = ArrayDeque<BluetoothGattDescriptor>()
+
+            fun writeNextDescriptor(gatt: BluetoothGatt) {
+                val desc = descriptorQueue.removeFirstOrNull() ?: return
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        gatt.writeDescriptor(desc, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        desc.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                        @Suppress("DEPRECATION")
+                        gatt.writeDescriptor(desc)
+                    }
+                } catch (e: SecurityException) {
+                    Log.w("BleLaser", "Descriptor write failed", e)
+                }
+            }
+
             activeGatt = target.device.connectGatt(appContext, false, object : BluetoothGattCallback() {
                 override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
                     if (newState == BluetoothProfile.STATE_CONNECTED) {
@@ -181,6 +199,14 @@ class BleLaserManager(private val context: Context) {
                         } catch (_: SecurityException) {
                         }
                     } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                        descriptorQueue.clear()
+                        try {
+                            gatt.close()
+                        } catch (_: Exception) {
+                        }
+                        if (activeGatt === gatt) {
+                            activeGatt = null
+                        }
                         _state.update {
                             it.copy(
                                 status = if (it.simulationEnabled) BleConnectionStatus.SIMULATED else BleConnectionStatus.DISCONNECTED,
@@ -193,7 +219,8 @@ class BleLaserManager(private val context: Context) {
 
                 override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
                     if (status != BluetoothGatt.GATT_SUCCESS) return
-                    // Subscribe to all notifiable characteristics (supports Leica/Bosch/GLM/Mileseey/generic BLE laser meters)
+                    descriptorQueue.clear()
+                    // Queue all notifiable characteristics sequentially (Android BLE drops concurrent descriptor writes)
                     for (service in gatt.services) {
                         for (ch in service.characteristics) {
                             val props = ch.properties
@@ -202,23 +229,22 @@ class BleLaserManager(private val context: Context) {
                             if (supportsNotify) {
                                 try {
                                     gatt.setCharacteristicNotification(ch, true)
-                                    val desc = ch.getDescriptor(cccdUuid)
-                                    if (desc != null) {
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                            gatt.writeDescriptor(desc, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)
-                                        } else {
-                                            @Suppress("DEPRECATION")
-                                            desc.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-                                            @Suppress("DEPRECATION")
-                                            gatt.writeDescriptor(desc)
-                                        }
-                                    }
+                                    ch.getDescriptor(cccdUuid)?.let { descriptorQueue.addLast(it) }
                                 } catch (e: SecurityException) {
                                     Log.w("BleLaser", "Notify setup failed", e)
                                 }
                             }
                         }
                     }
+                    writeNextDescriptor(gatt)
+                }
+
+                override fun onDescriptorWrite(
+                    gatt: BluetoothGatt,
+                    descriptor: BluetoothGattDescriptor,
+                    status: Int
+                ) {
+                    writeNextDescriptor(gatt)
                 }
 
                 override fun onCharacteristicChanged(
