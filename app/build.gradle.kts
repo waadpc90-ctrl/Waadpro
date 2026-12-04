@@ -1,5 +1,8 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.util.Base64
+import javax.imageio.ImageIO
 
 plugins {
   alias(libs.plugins.android.application)
@@ -344,4 +347,30 @@ window.addEventListener('load', () => {
     }
   }
 }
+
+val launcherIconSrc = layout.projectDirectory.file("src/main/res/mipmap-xxxhdpi/ic_launcher.png").asFile
+val docsDir = rootProject.layout.projectDirectory.dir("docs").asFile
+
+tasks.register("generatePwaIcons") {
+  val srcFile = launcherIconSrc
+  val outDir = docsDir
+  doLast {
+    require(srcFile.exists()) { "Launcher icon not found at ${srcFile.absolutePath}" }
+    outDir.mkdirs()
+    val original = ImageIO.read(srcFile)
+    listOf(192, 512).forEach { size ->
+      val resized = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+      val g = resized.createGraphics()
+      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+      g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+      g.drawImage(original, 0, 0, size, size, null)
+      g.dispose()
+      val outFile = outDir.resolve("icon-$size.png")
+      ImageIO.write(resized, "png", outFile)
+      println("WROTE_PWA_ICON=${outFile.name} (${outFile.length()} bytes)")
+    }
+  }
+}
+
 

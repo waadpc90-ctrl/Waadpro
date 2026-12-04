@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>Wade Pro | الماستر الهندسي</title>
+
+<!-- PWA Manifest & Theme (Android Chrome / Edge / Samsung Internet) -->
+<link rel="manifest" href="./manifest.webmanifest"/>
+<meta name="theme-color" content="#10131a"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+
+<!-- iOS Safari Home-Screen App Support (iPhone / iPad) -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Wade Pro"/>
+<link rel="apple-touch-icon" href="./icon-192.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"/>
+<link rel="icon" type="image/svg+xml" href="./icon.svg"/>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-background": "#e1e2ec",
+          "success-green": "#22c55e",
+          "data-yellow": "#eab308",
+          "background": "#10131a",
+          "outline": "#8c909f",
+          "glass-border": "rgba(255, 255, 255, 0.08)",
+          "error-red": "#ef4444",
+          "primary": "#adc6ff",
+          "secondary": "#4cd7f6",
+          "surface-container-lowest": "#0b0e15",
+          "surface-container": "#1d2027",
+          "surface": "#10131a",
+          "cyber-blue": "#3b82f6",
+          "on-surface": "#e1e2ec",
+          "surface-container-low": "#191b23",
+          "surface-container-high": "#272a31",
+          "surface-container-highest": "#32353c",
+          "neon-cyan": "#06b6d4",
+          "surface-bright": "#363941"
+        },
+        fontFamily: {
+          "body-default": ["Tajawal", "system-ui", "sans-serif"],
+          "headline-md": ["Tajawal", "system-ui", "sans-serif"],
+          "headline-lg": ["Tajawal", "system-ui", "sans-serif"],
+          "caption-bold": ["Tajawal", "system-ui", "sans-serif"],
+          "micro-metadata": ["Tajawal", "system-ui", "sans-serif"],
+          "label-technical": ["Orbitron", "monospace"],
+          "display-digital": ["Orbitron", "monospace"]
+        }
+      }
+    }
+  };
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap');
+
+  :root {
+    --primary: #3b82f6;
+    --dark-bg: #10131a;
+    --glass-bg: rgba(29, 32, 39, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --cyber-blue: #3b82f6;
+    --neon-cyan: #06b6d4;
+    --success-green: #22c55e;
+    --data-yellow: #eab308;
+    --error-red: #ef4444;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #projectDetailsModal, #invoiceArea, #invoiceArea * { visibility: visible; }
+    #projectDetailsModal { position: absolute; left: 0; top: 0; width: 100%; height: auto; background: white !important; color: black !important; border: none; z-index: 9999; display: block !important; }
+    #invoiceArea { display: block !important; padding: 20px; width: 100%; }
+    .no-print, .modal-header { display: none !important; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-family: 'Tajawal', sans-serif; font-size: 12pt; direction: rtl; }
+    th { background-color: #f3f4f6 !important; border: 1px solid #000; padding: 10px; text-align: right; }
+    td { border: 1px solid #000; padding: 8px; text-align: right; }
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+    background-color: var(--dark-bg);
+    color: #e1e2ec;
+    overflow: hidden;
+    transition: background-color 0.25s, color 0.25s;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  body.sun-mode {
+    --dark-bg: #f1f5f9;
+    --glass-bg: rgba(255, 255, 255, 0.96);
+    --glass-border: rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+  }
+  body.sun-mode .text-on-surface { color: #0f172a !important; }
+  body.sun-mode .text-outline { color: #475569 !important; }
+  body.sun-mode .bg-surface-container-low,
+  body.sun-mode .bg-surface-container,
+  body.sun-mode .bg-surface-container-high,
+  body.sun-mode .bg-surface-container-lowest { background-color: #ffffff !important; color: #0f172a; }
+  body.sun-mode .glass { box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); }
+  body.sun-mode .nav-dock { background: rgba(255, 255, 255, 0.96); border-color: #cbd5e1; }
+  body.sun-mode .input-wrapper { background: #e2e8f0 !important; border-color: #cbd5e1 !important; }
+  body.sun-mode .wade-input { color: #0f172a !important; }
+  body.sun-mode .seg-control { background: #e2e8f0 !important; }
+  body.sun-mode .seg-btn { color: #475569; }
+  body.sun-mode .seg-btn.active { color: #ffffff; background: var(--primary); }
+  body.sun-mode .tool-list-item { background: #ffffff; border-color: #e2e8f0; }
+
+  .app-header {
+    padding-top: calc(12px + var(--safe-top));
+    padding-bottom: 12px;
+  }
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 15px;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-dock {
+    position: fixed;
+    bottom: calc(14px + var(--safe-bottom));
+    left: 16px;
+    right: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+    height: 70px;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 50;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 56px;
+    color: #8990a8;
+    transition: 0.25s;
+    border-radius: 18px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+  .nav-item.active {
+    color: #ffffff;
+    background: var(--primary);
+    transform: translateY(-12px);
+    box-shadow: 0 8px 22px rgba(59, 130, 246, 0.5);
+  }
+  .tool-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--dark-bg);
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .tool-overlay.open { transform: translateY(0); }
+
+  .input-wrapper {
+    position: relative;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    overflow: hidden;
+    transition: 0.2s;
+  }
+  .input-wrapper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+  }
+  .wade-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: inherit;
+    outline: none;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    text-align: center;
+    font-size: 15px;
+    width: 100%;
+    padding: 0 8px;
+  }
+  .snipe-btn {
+    width: 46px;
+    height: 100%;
+    background: rgba(59, 130, 246, 0.14);
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+  }
+  .snipe-btn:active { background: var(--primary); color: #ffffff; }
+
+  .btn-main {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #ffffff;
+    border-radius: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.32);
+    transition: 0.2s;
+    width: 100%;
+    padding: 13px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border: none;
+  }
+  .btn-main:active { transform: scale(0.97); }
+
+  .seg-control {
+    background: #0b0e15;
+    padding: 4px;
+    border-radius: 14px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    border: 1px solid var(--glass-border);
+  }
+  .seg-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #8990a8;
+    font-weight: 700;
+    background: transparent;
+    transition: 0.2s;
+    white-space: nowrap;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+  }
+  .seg-btn.active { background: var(--primary); color: #ffffff; }
+
+  .tool-list-item {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: 0.2s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .tool-list-item:active { transform: scale(0.985); }
+  .tool-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  .chat-bubble {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px 16px 4px 16px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    width: 92%;
+    margin-left: auto;
+  }
+  .chat-photo {
+    width: 92%;
+    margin-left: auto;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    margin-bottom: 10px;
+    background: #000;
+    cursor: pointer;
+  }
+  .chat-photo img { width: 100%; max-height: 260px; object-fit: cover; display: block; }
+
+  .custom-scroll::-webkit-scrollbar { width: 0px; height: 0px; }
+  .digital { font-family: 'Orbitron', monospace; }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+</style>
+</head>
+<body class="bg-background text-on-background">
+
+<!-- HEADER -->
+<header class="app-header fixed top-0 left-0 right-0 px-4 flex justify-between items-center z-40 glass rounded-b-3xl border-t-0 border-x-0">
+  <div class="flex items-center gap-2.5">
+    <button aria-label="الإعدادات" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-outline active:scale-90 transition border border-glass-border" onclick="openSettings()">
+      <i class="fas fa-cog"></i>
+    </button>
+    <div id="btStatus" class="w-2.5 h-2.5 bg-error-red rounded-full shadow-[0_0_8px_#ef4444]"></div>
+    <span class="font-bold text-sm text-primary tracking-wider">WADE PRO</span>
+  </div>
+
+  <div id="globalLaserVal" class="digital font-bold text-lg text-cyber-blue drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]">0.000 m</div>
+
+  <div class="flex gap-1.5">
+    <button id="sunBtn" aria-label="الوضع النهاري" class="w-10 h-10 rounded-full bg-data-yellow/10 flex items-center justify-center text-data-yellow border border-data-yellow/25 active:scale-90 transition" onclick="toggleSunMode()">
+      <i class="fas fa-sun text-xs"></i>
+    </button>
+    <button id="globalAudioBtn" aria-label="الصوت" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-outline border border-glass-border active:scale-90 transition" onclick="toggleGlobalAudio()">
+      <i class="fas fa-volume-up text-xs text-neon-cyan"></i>
+    </button>
+    <button aria-label="جهاز الليزر" class="w-10 h-10 rounded-full bg-cyber-blue/15 text-cyber-blue flex items-center justify-center border border-cyber-blue/30 active:scale-90 transition" onclick="openLaserModal()">
+      <i class="fab fa-bluetooth-b text-xs"></i>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN SCROLLABLE CONTENT -->
+<main id="mainContainer" class="h-full overflow-y-auto custom-scroll px-4 max-w-2xl mx-auto" style="padding-top: calc(84px + var(--safe-top)); padding-bottom: calc(115px + var(--safe-bottom));">
+
+  <!-- SMART INSTALL BANNER (Android Chrome & iPhone Safari) -->
+  <div id="installBanner" class="hidden mb-4 glass p-3.5 rounded-2xl border border-cyber-blue/40 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <img src="./icon-192.png" alt="Wade Pro" class="w-11 h-11 rounded-xl border border-glass-border shrink-0"/>
+      <div class="min-w-0">
+        <p class="font-bold text-sm text-on-surface truncate">تثبيت Wade Pro على هاتفك</p>
+        <p id="installHintText" class="text-xs text-outline truncate">يعمل بدون إنترنت على آيفون وأندرويد</p>
+      </div>
+    </div>
+    <button id="installActionBtn" class="bg-data-yellow text-background font-bold text-xs px-3.5 py-2.5 rounded-xl shrink-0 active:scale-95 transition" onclick="triggerInstallFlow()">تثبيت</button>
+  </div>
+
+  <!-- HOME TAB -->
+  <section id="tab_home" class="page-section space-y-5">
+    <div class="glass p-4 relative overflow-hidden rounded-3xl">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyber-blue via-neon-cyan to-cyber-blue"></div>
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h2 class="font-extrabold text-lg text-on-surface">المشاريع</h2>
+          <p class="text-xs text-outline">إدارة الملفات والكشوفات (حفظ محلي فوري)</p>
+        </div>
+        <button aria-label="مشروع جديد" class="w-11 h-11 rounded-xl bg-cyber-blue text-white flex items-center justify-center shadow-lg active:scale-90 transition" onclick="openProjectModal()">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      <input id="projSearch" oninput="renderProjects()" placeholder="بحث عن مشروع..." class="hidden w-full mb-2.5 px-3 py-2 text-sm rounded-xl bg-surface-container-low border border-glass-border text-on-surface outline-none focus:border-cyber-blue"/>
+      <div id="projectsList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
+    </div>
+
+    <div class="flex items-center gap-2 px-1">
+      <i class="fas fa-tools text-cyber-blue text-xs"></i>
+      <span class="text-xs font-bold text-outline">الأدوات الهندسية</span>
+    </div>
+
+    <div class="flex flex-col gap-2.5">
+      <div class="tool-list-item" onclick="openTool('full_house')">
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-neon-cyan"></div>
+        <div class="tool-icon bg-neon-cyan/15 text-neon-cyan"><i class="fas fa-ruler-combined"></i></div>
+        <div><p class="font-bold text-sm text-on-surface">الذرعة الشاملة</p><p class="text-xs text-outline">غرف (بسقف أو بدون) / قواطع / خصومات / تسعير</p></div>
+      </div>
+
+      <div class="tool-list-item" onclick="openTool('materials')">
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-data-yellow"></div>
+        <div class="tool-icon bg-data-yellow/15 text-data-yellow"><i class="fas fa-cubes-stacked"></i></div>
+        <div><p class="font-bold text-sm text-on-surface">مخمن المواد</p><p class="text-xs text-outline">طابوق / بلوك / كاشي / صبغ / خرسانة / سقوف</p></div>
+      </div>
+
+      <div class="tool-list-item" onclick="openTool('stake_out')">
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-success-green"></div>
+        <div class="tool-icon bg-success-green/15 text-success-green"><i class="fas fa-map-marker-alt"></i></div>
+        <div><p class="font-bold text-sm text-on-surface">تخطيط صوتي</p><p class="text-xs text-outline">تحديد مسافات دقيقة مع تنبيه صوتي</p></div>
+      </div>
+
+      <div class="tool-list-item" onclick="openTool('level')">
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-data-yellow"></div>
+        <div class="tool-icon bg-data-yellow/15 text-data-yellow"><i class="fas fa-balance-scale"></i></div>
+        <div><p class="font-bold text-sm text-on-surface">قبان رقمي</p><p class="text-xs text-outline">أفقي وعمودي (جدران) مع تصفير للمعايرة</p></div>
+      </div>
+
+      <div class="tool-list-item" onclick="openTool('pyth')">
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-purple-500"></div>
+        <div class="tool-icon bg-purple-500/15 text-purple-400"><i class="fas fa-triangle-exclamation"></i></div>
+        <div><p class="font-bold text-sm text-on-surface">فيثاغورس</p><p class="text-xs text-outline">حساب الارتفاع غير المباشر بالليزر</p></div>
+      </div>
+
+      <div class="tool-list-item" onclick="openTool('wall_area')">
+        <div class="absolute right-0 top-0 bottom-0 w-1 bg-pink-500"></div>
+        <div class="tool-icon bg-pink-500/15 text-pink-400"><i class="fas fa-vector-square"></i></div>
+        <div><p class="font-bold text-sm text-on-surface">جدار سريع</p><p class="text-xs text-outline">تراكم أطوال الجدران والترحيل للذرعة الشاملة</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKETCH TAB (CAD) -->
+  <section id="tab_sketch" class="page-section hidden h-full flex flex-col gap-2.5">
+    <div class="flex justify-between items-center">
+      <div class="flex gap-2">
+        <button aria-label="تراجع" class="bg-surface-container-high text-on-surface w-11 h-11 rounded-xl border border-glass-border active:scale-90 transition" onclick="undoSketch()"><i class="fas fa-undo"></i></button>
+        <button aria-label="مسح الكل" class="bg-error-red/15 text-error-red w-11 h-11 rounded-xl border border-error-red/25 active:scale-90 transition" onclick="clearCanvas()"><i class="fas fa-trash"></i></button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sketchPerimeter" class="digital text-xs px-2.5 py-1.5 rounded-lg bg-surface-container-high text-neon-cyan border border-glass-border">0.00 m</span>
+        <button id="snapBtn" class="text-cyber-blue text-xs font-bold px-3 py-2.5 bg-cyber-blue/15 rounded-xl border border-cyber-blue/30 transition" onclick="toggleSnap()">تقييد 45°/90°</button>
+      </div>
+    </div>
+
+    <div id="sketchContainer" class="flex-1 min-h-[300px] relative glass rounded-2xl overflow-hidden border border-glass-border" style="touch-action:none;">
+      <canvas id="drawingCanvas" class="w-full h-full block"></canvas>
+    </div>
+
+    <div class="glass p-3 rounded-2xl space-y-2">
+      <p class="text-xs text-outline text-center">اسحب بإصبعك لرسم ضلع مباشرة (يلتقط الزوايا مغناطيسياً)</p>
+      <div class="flex gap-2">
+        <select id="sketch_project_select" onchange="loadSelectedProjectSketch()" class="flex-1 bg-surface-container-high text-on-surface p-2.5 rounded-xl border border-glass-border text-sm outline-none"></select>
+        <button class="btn-main !w-auto px-4 !py-2.5 text-sm" onclick="saveSketchToProject()"><i class="fas fa-save"></i> حفظ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMERA TAB -->
+  <section id="tab_cam" class="page-section hidden h-full flex flex-col gap-2.5">
+    <select id="cam_project_select" class="w-full bg-surface-container-high text-on-surface p-2.5 rounded-xl border border-glass-border text-sm outline-none"></select>
+    <div class="flex-1 min-h-[320px] bg-surface-container-lowest rounded-3xl relative overflow-hidden border border-glass-border">
+      <video id="camVideo" autoplay muted playsinline class="absolute inset-0 w-full h-full object-cover"></video>
+      <div id="camFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-3 bg-surface-container-lowest">
+        <i class="fas fa-camera text-4xl text-cyber-blue"></i>
+        <p class="text-sm text-outline">اضغط لالتقاط صورة بكاميرا الهاتف وحفظها مباشرة في المشروع المختار.</p>
+        <label class="btn-main !w-auto px-6 cursor-pointer">
+          <i class="fas fa-camera"></i> فتح كاميرا الهاتف
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleCameraFileInput(this)"/>
+        </label>
+      </div>
+      <div class="absolute top-4 left-0 right-0 flex justify-center z-20 pointer-events-none">
+        <span class="text-xs font-bold bg-black/55 text-white px-4 py-1.5 rounded-full border border-white/15 backdrop-blur">الكاميرا الحية للموقع</span>
+      </div>
+      <div class="absolute bottom-5 left-0 right-0 flex items-center justify-center gap-6 z-20">
+        <label aria-label="اختيار صورة" class="w-12 h-12 rounded-full bg-black/55 text-white border border-white/25 flex items-center justify-center cursor-pointer active:scale-90 transition">
+          <i class="fas fa-images"></i>
+          <input type="file" accept="image/*" class="hidden" onchange="handleCameraFileInput(this)"/>
+        </label>
+        <button aria-label="التقاط صورة" class="w-16 h-16 rounded-full border-4 border-white bg-white/25 active:scale-90 transition shadow-xl" onclick="snapPhoto()"></button>
+        <button aria-label="تبديل الكاميرا" class="w-12 h-12 rounded-full bg-black/55 text-white border border-white/25 flex items-center justify-center active:scale-90 transition" onclick="switchCameraFacing()">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="nav-dock">
+  <button id="btn_sketch" class="nav-item" onclick="switchTab('sketch')"><i class="fas fa-pen-nib text-lg mb-1"></i><span class="text-[11px] font-bold">المخطط</span></button>
+  <button id="btn_home" class="nav-item active" onclick="switchTab('home')"><i class="fas fa-th-large text-lg mb-1"></i><span class="text-[11px] font-bold">الرئيسية</span></button>
+  <button id="btn_cam" class="nav-item" onclick="switchTab('cam')"><i class="fas fa-camera text-lg mb-1"></i><span class="text-[11px] font-bold">الكاميرا</span></button>
+</nav>
+
+<!-- ================= TOOL 1: FULL HOUSE ================= -->
+<div id="tool_full_house" class="tool-overlay hidden">
+  <div class="app-header px-4 flex justify-between items-center glass rounded-b-3xl border-t-0 border-x-0 shrink-0">
+    <div class="flex items-center gap-3">
+      <button class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-outline border border-glass-border" onclick="closeTools()"><i class="fas fa-times"></i></button>
+      <h2 class="font-extrabold text-lg text-neon-cyan">الذرعة الشاملة</h2>
+    </div>
+    <button aria-label="تراجع" class="w-10 h-10 rounded-full bg-error-red/15 text-error-red flex items-center justify-center border border-error-red/25" onclick="undoLastFHItem()"><i class="fas fa-undo-alt"></i></button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto p-4 custom-scroll space-y-3" style="padding-bottom: 245px;">
+    <div class="seg-control">
+      <button id="btn_fh_room" class="seg-btn active" onclick="setFHMode('room')">غرفة (سقف+جدران)</button>
+      <button id="btn_fh_room_noceil" class="seg-btn" onclick="setFHMode('room_noceil')">غرفة (جدران فقط)</button>
+      <button id="btn_fh_wall" class="seg-btn" onclick="setFHMode('wall')">جدار / قاطع</button>
+    </div>
+
+    <div class="glass-panel border border-neon-cyan/25">
+      <div id="fh_panel_indicator" class="absolute right-0 top-0 bottom-0 w-1 bg-neon-cyan"></div>
+      <div class="flex justify-between items-center mb-3">
+        <span id="fh_add_title" class="text-xs font-bold text-neon-cyan">قياسات الغرفة (مع السقف)</span>
+      </div>
+
+      <div id="fh_h_wrapper" class="input-wrapper mb-2.5">
+        <div class="snipe-btn" onclick="fillLaserVal('fh_height')"><i class="fas fa-crosshairs"></i></div>
+        <input id="fh_height" inputmode="decimal" class="wade-input text-on-surface" placeholder="الارتفاع الثابت (H)"/>
+      </div>
+
+      <div id="fh_room_inputs" class="grid grid-cols-2 gap-2.5 mb-2.5">
+        <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('fh_len')"><i class="fas fa-crosshairs"></i></div><input id="fh_len" inputmode="decimal" class="wade-input text-on-surface" placeholder="الطول (L)"/></div>
+        <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('fh_wid')"><i class="fas fa-crosshairs"></i></div><input id="fh_wid" inputmode="decimal" class="wade-input text-on-surface" placeholder="العرض (W)"/></div>
+      </div>
+
+      <div id="fh_wall_inputs" class="hidden grid grid-cols-2 gap-2.5 mb-2.5">
+        <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('fh_wall_len')"><i class="fas fa-crosshairs"></i></div><input id="fh_wall_len" inputmode="decimal" class="wade-input text-on-surface" placeholder="الطول (L)"/></div>
+        <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('fh_wall_width')"><i class="fas fa-crosshairs"></i></div><input id="fh_wall_width" inputmode="decimal" class="wade-input text-on-surface" placeholder="الارتفاع/العرض"/></div>
+      </div>
+
+      <div class="flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-xl mb-3 border border-glass-border">
+        <span class="text-xs text-outline">العدد (تكرار نفس القياس):</span>
+        <input id="fh_multiplier" inputmode="numeric" value="1" class="bg-transparent text-on-surface digital text-center w-14 outline-none border-b border-outline/40"/>
+      </div>
+
+      <button class="btn-main" onclick="addFHItem()"><i class="fas fa-check"></i> إضافة للجدول</button>
+    </div>
+
+    <div class="glass-panel border border-error-red/25">
+      <div class="absolute right-0 top-0 bottom-0 w-1 bg-error-red"></div>
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-xs font-bold text-error-red">الفتحات (خصم)</span>
+        <select id="deduction_select" onchange="updateFHDeduction(this.value)" class="text-xs px-2 py-1.5 rounded-lg bg-surface-container-high text-on-surface border border-glass-border outline-none">
+          <option value="full">خصم كامل 100%</option>
+          <option value="half">نص خصم 50%</option>
+          <option value="none">بدون خصم 0%</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+        <div class="input-wrapper"><div class="snipe-btn !text-error-red !bg-error-red/10" onclick="fillLaserVal('fh_op_w')"><i class="fas fa-crosshairs"></i></div><input id="fh_op_w" inputmode="decimal" class="wade-input text-error-red" placeholder="عرض الفتحة"/></div>
+        <div class="input-wrapper"><div class="snipe-btn !text-error-red !bg-error-red/10" onclick="fillLaserVal('fh_op_h')"><i class="fas fa-crosshairs"></i></div><input id="fh_op_h" inputmode="decimal" class="wade-input text-error-red" placeholder="ارتفاع الفتحة"/></div>
+      </div>
+      <div class="flex items-center justify-between bg-error-red/5 px-3 py-2 rounded-xl mb-3 border border-error-red/15">
+        <span class="text-xs text-error-red">عدد الفتحات المشابهة:</span>
+        <input id="fh_op_multiplier" inputmode="numeric" value="1" class="bg-transparent text-center digital outline-none border-b border-error-red/40 text-error-red w-14"/>
+      </div>
+      <button class="w-full bg-error-red/15 text-error-red py-3 rounded-xl font-bold text-sm border border-error-red/25 active:scale-95 transition" onclick="addFHOpeningToTotal()">خصم المساحة -</button>
+    </div>
+  </div>
+
+  <!-- Sticky Footer -->
+  <div class="glass p-3.5 absolute bottom-0 left-0 right-0 z-20 border-t border-glass-border rounded-t-3xl" style="padding-bottom: calc(14px + var(--safe-bottom));">
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-xs font-bold text-outline">الصافي النهائي:</span>
+      <div><span id="fh_net_total" class="text-2xl digital font-bold text-success-green">0.00</span> <span class="text-xs font-bold text-success-green">m²</span></div>
+    </div>
+    <div class="flex gap-2 mb-2.5">
+      <div class="input-wrapper flex-1 !h-10 !mb-0"><span id="curr_label_fh" class="text-xs text-outline px-2 border-l border-glass-border">IQD</span><input id="fh_price" inputmode="decimal" oninput="calcFHTotalCost()" class="wade-input text-data-yellow" placeholder="سعر المتر المربع"/></div>
+      <div id="fh_total_cost" class="bg-surface-container-high px-3 py-2 rounded-xl digital text-xs text-data-yellow flex items-center justify-center min-w-[96px] border border-data-yellow/25">0</div>
+    </div>
+    <div class="flex gap-2">
+      <select id="fh_project_select" class="flex-1 bg-surface-container-high text-on-surface px-3 py-2.5 rounded-xl border border-glass-border text-sm outline-none"></select>
+      <button aria-label="تحميل من المشروع" class="bg-surface-container-high text-neon-cyan w-12 rounded-xl border border-glass-border flex items-center justify-center" onclick="loadFHFromSelectedProject()"><i class="fas fa-download"></i></button>
+      <button aria-label="حفظ" class="btn-main !w-12 !p-0" onclick="saveToProject('full_house')"><i class="fas fa-save"></i></button>
+      <button aria-label="مسح" class="bg-error-red/15 text-error-red w-12 rounded-xl border border-error-red/25 flex items-center justify-center" onclick="resetAll()"><i class="fas fa-trash"></i></button>
+    </div>
+    <div id="houseListLog" class="max-h-24 overflow-y-auto mt-2.5 custom-scroll space-y-1"></div>
+  </div>
+</div>
+
+<!-- ================= TOOL 2: MATERIALS ================= -->
+<div id="tool_materials" class="tool-overlay hidden">
+  <div class="app-header px-4 flex justify-between items-center glass rounded-b-3xl border-t-0 border-x-0 shrink-0">
+    <h2 class="font-extrabold text-lg text-data-yellow flex items-center gap-2"><i class="fas fa-cubes-stacked"></i> مخمن المواد</h2>
+    <div class="flex items-center gap-2">
+      <span id="matWasteBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-data-yellow/15 text-data-yellow">تلف 5%</span>
+      <button class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-outline border border-glass-border" onclick="closeTools()"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+
+  <div class="flex-1 overflow-y-auto p-4 space-y-4 custom-scroll" style="padding-bottom: calc(40px + var(--safe-bottom));">
+    <div class="seg-control">
+      <button id="btn_brick" class="seg-btn active" onclick="switchMatTab('brick')">طابوق</button>
+      <button id="btn_block" class="seg-btn" onclick="switchMatTab('block')">بلوك</button>
+      <button id="btn_tile" class="seg-btn" onclick="switchMatTab('tile')">كاشي</button>
+      <button id="btn_paint" class="seg-btn" onclick="switchMatTab('paint')">صبغ</button>
+      <button id="btn_conc" class="seg-btn" onclick="switchMatTab('conc')">خرسانة</button>
+      <button id="btn_gypsum" class="seg-btn" onclick="switchMatTab('gypsum')">سقوف</button>
+    </div>
+
+    <div class="glass-panel space-y-3 border border-data-yellow/25">
+      <div id="brick_extra" class="flex gap-2 bg-surface-container-low p-1 rounded-xl border border-glass-border">
+        <button id="btn_b12" class="flex-1 py-2 text-xs font-bold rounded-lg text-data-yellow border border-data-yellow" onclick="setBrickType(12)">جدار 12 سم</button>
+        <button id="btn_b24" class="flex-1 py-2 text-xs font-bold rounded-lg bg-data-yellow text-background" onclick="setBrickType(24)">جدار 24 سم</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('matL')"><i class="fas fa-crosshairs"></i></div><input id="matL" inputmode="decimal" class="wade-input text-on-surface" placeholder="الطول (m)"/></div>
+        <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('matH')"><i class="fas fa-crosshairs"></i></div><input id="matH" inputmode="decimal" class="wade-input text-on-surface" placeholder="الارتفاع/العرض"/></div>
+      </div>
+
+      <div id="paint_extra" class="hidden">
+        <select id="paintLayers" class="w-full bg-surface-container-high p-3 rounded-xl text-sm text-on-surface border border-glass-border outline-none">
+          <option value="2">صبغ وجهين (2)</option>
+          <option value="3">صبغ 3 أوجه (3)</option>
+        </select>
+      </div>
+
+      <div id="tile_extra" class="hidden">
+        <select id="tileSize" class="w-full bg-surface-container-high p-3 rounded-xl text-sm text-on-surface border border-glass-border outline-none">
+          <option value="0.04">20×20 سم</option>
+          <option value="0.09">30×30 سم</option>
+          <option value="0.16">40×40 سم</option>
+          <option value="0.25">50×50 سم</option>
+          <option value="0.36" selected>60×60 سم</option>
+          <option value="0.64">80×80 سم</option>
+          <option value="0.72">120×60 سم</option>
+        </select>
+      </div>
+
+      <div id="conc_extra" class="hidden">
+        <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('concH_mat')"><i class="fas fa-crosshairs"></i></div><input id="concH_mat" inputmode="decimal" value="0.10" class="wade-input text-on-surface" placeholder="سمك الصب (m)"/></div>
+      </div>
+    </div>
+
+    <button class="btn-main py-3.5" onclick="calcMaterials()"><i class="fas fa-calculator"></i> احسب الكمية</button>
+    <div id="matResults" class="hidden glass p-4 rounded-2xl border-t-4 border-cyber-blue space-y-2 text-sm"></div>
+
+    <div class="flex gap-2 pt-3 border-t border-glass-border">
+      <select id="mat_project_select" class="flex-1 bg-surface-container-high p-3 rounded-xl border border-glass-border text-on-surface text-sm outline-none"></select>
+      <button class="btn-main !w-auto px-5" onclick="saveToProject('materials')"><i class="fas fa-save"></i> حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOOL 3: PYTHAGORAS ================= -->
+<div id="tool_pyth" class="tool-overlay hidden">
+  <div class="app-header px-4 flex justify-between items-center glass rounded-b-3xl border-t-0 border-x-0 shrink-0">
+    <h2 class="font-extrabold text-lg text-purple-400">فيثاغورس (الارتفاع غير المباشر)</h2>
+    <button class="w-10 h-10 bg-surface-container-high rounded-full border border-glass-border text-outline" onclick="closeTools()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="flex-1 overflow-y-auto p-5 space-y-4 custom-scroll">
+    <div class="w-full h-44 border border-glass-border rounded-2xl bg-surface-container-low flex justify-center items-center">
+      <svg class="w-48 h-32" viewBox="0 0 100 100">
+        <path d="M10,90 L90,90 L90,10 Z" fill="none" stroke="rgba(255,255,255,0.2)" stroke-dasharray="4" stroke-width="2"></path>
+        <line stroke="#ef4444" stroke-linecap="round" stroke-width="4" x1="10" x2="90" y1="90" y2="10"></line>
+        <line stroke="#22c55e" stroke-linecap="round" stroke-width="4" x1="10" x2="90" y1="90" y2="90"></line>
+        <line stroke="#a855f7" stroke-linecap="round" stroke-width="4" x1="90" x2="90" y1="90" y2="10"></line>
+      </svg>
+    </div>
+    <div class="input-wrapper"><div class="snipe-btn !text-error-red !bg-error-red/10" onclick="capturePyt('hyp')"><i class="fas fa-crosshairs"></i></div><input id="val_hyp" inputmode="decimal" oninput="calcPyt()" class="wade-input text-on-surface" placeholder="الوتر المائل (أحمر)"/></div>
+    <div class="input-wrapper"><div class="snipe-btn !text-success-green !bg-success-green/10" onclick="capturePyt('base')"><i class="fas fa-crosshairs"></i></div><input id="val_base" inputmode="decimal" oninput="calcPyt()" class="wade-input text-on-surface" placeholder="القاعدة الأفقية (أخضر)"/></div>
+    <div class="glass p-6 text-center rounded-2xl border-2 border-purple-500/35">
+      <p class="text-xs text-outline mb-1">الارتفاع المحسوب (البنفسجي)</p>
+      <div id="res_pyth" class="text-4xl digital font-bold text-purple-400">0.00 m</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOOL 4: SPIRIT LEVEL ================= -->
+<div id="tool_level" class="tool-overlay hidden">
+  <div class="app-header px-4 flex justify-between items-center glass rounded-b-3xl border-t-0 border-x-0 shrink-0">
+    <h2 class="font-extrabold text-lg text-data-yellow">القبان الرقمي</h2>
+    <button class="w-10 h-10 bg-surface-container-high rounded-full border border-glass-border text-outline" onclick="closeTools()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="flex-1 overflow-y-auto p-5 flex flex-col items-center justify-evenly text-center">
+    <div class="seg-control w-full max-w-xs">
+      <button id="lvl_mode_horiz" class="seg-btn active" onclick="setLevelMode('horiz')">أفقي (سطح 0°)</button>
+      <button id="lvl_mode_vert" class="seg-btn" onclick="setLevelMode('vert')">عمودي (جدار 90°)</button>
+    </div>
+
+    <div class="flex gap-2">
+      <button class="bg-cyber-blue/15 text-cyber-blue px-4 py-2.5 rounded-xl text-sm font-bold border border-cyber-blue/30" onclick="requestLevelPerm()"><i class="fas fa-satellite-dish ml-1"></i> تفعيل الحساسات</button>
+      <button class="bg-surface-container-high text-on-surface px-4 py-2.5 rounded-xl text-sm font-bold border border-glass-border" onclick="zeroLevel()">تصفير</button>
+    </div>
+
+    <div>
+      <div id="tiltAngle" class="text-6xl digital font-bold text-data-yellow">0.0°</div>
+      <div id="levelStatusText" class="text-xs text-outline mt-1">اضغط «تفعيل الحساسات» (مطلوب في آيفون)</div>
+    </div>
+
+    <div style="width:210px; height:210px; border-radius:50%; border:2px solid var(--glass-border); position:relative; background: rgba(11,14,21,0.7);">
+      <div style="position:absolute; width:100%; height:1px; background:rgba(255,255,255,0.12); top:50%;"></div>
+      <div style="position:absolute; height:100%; width:1px; background:rgba(255,255,255,0.12); left:50%;"></div>
+      <div style="position:absolute; width:64px; height:64px; border-radius:50%; border:1.5px dashed rgba(255,255,255,0.2); top:50%; left:50%; transform:translate(-50%,-50%);"></div>
+      <div id="lvlBubble" style="width:40px; height:40px; background:#eab308; border-radius:50%; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); box-shadow:0 0 22px #eab308; transition:background-color 0.15s;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOOL 5: STAKE OUT ================= -->
+<div id="tool_stake_out" class="tool-overlay hidden">
+  <div class="app-header px-4 flex justify-between items-center glass rounded-b-3xl border-t-0 border-x-0 shrink-0">
+    <h2 class="font-extrabold text-lg text-success-green">تخطيط صوتي</h2>
+    <button class="w-10 h-10 bg-surface-container-high rounded-full border border-glass-border text-outline" onclick="closeTools()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="flex-1 overflow-y-auto p-5 space-y-6">
+    <div class="glass p-6 text-center rounded-3xl border border-success-green/25">
+      <p class="text-xs text-outline mb-2">المسافة الهدف (متر)</p>
+      <input id="stakeTarget" inputmode="decimal" oninput="updateStakeOut()" class="bg-transparent text-5xl digital font-bold text-center w-full outline-none text-on-surface" value="0.60"/>
+    </div>
+    <div class="w-full h-24 bg-surface-container-lowest rounded-3xl overflow-hidden relative border-4 border-surface-container-high">
+      <div id="stakeBar" class="absolute right-0 top-0 bottom-0 bg-cyber-blue transition-all" style="width:10%;"></div>
+      <div id="stakeMsg" class="absolute inset-0 flex items-center justify-center font-bold text-lg text-white">ابدأ التحرك...</div>
+    </div>
+    <div class="glass p-4 rounded-2xl">
+      <div class="flex justify-between text-xs text-outline mb-2">
+        <span>محاكي المسافة اليدوي (سم)</span>
+        <span id="stakeSliderLabel" class="digital text-success-green">0.00 m</span>
+      </div>
+      <input id="stakeSlider" type="range" min="0" max="250" value="0" oninput="manualSim(this.value)" class="w-full accent-success-green"/>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOOL 6: QUICK WALL ================= -->
+<div id="tool_wall_area" class="tool-overlay hidden">
+  <div class="app-header px-4 flex justify-between items-center glass rounded-b-3xl border-t-0 border-x-0 shrink-0">
+    <h2 class="font-extrabold text-lg text-pink-400">جدار سريع</h2>
+    <div class="flex gap-2">
+      <button aria-label="مسح" class="w-10 h-10 bg-error-red/15 text-error-red rounded-full border border-error-red/25" onclick="clearQuickWalls()"><i class="fas fa-trash"></i></button>
+      <button class="w-10 h-10 bg-surface-container-high rounded-full border border-glass-border text-outline" onclick="closeTools()"><i class="fas fa-times"></i></button>
+    </div>
+  </div>
+  <div class="flex-1 overflow-y-auto p-5 space-y-4">
+    <div class="glass-panel border border-cyber-blue/25">
+      <p class="text-xs text-outline mb-2">الارتفاع الثابت (m)</p>
+      <div class="input-wrapper"><div class="snipe-btn" onclick="fillLaserVal('wa_height')"><i class="fas fa-crosshairs"></i></div><input id="wa_height" inputmode="decimal" oninput="renderQuickWalls()" class="wade-input text-on-surface" placeholder="الارتفاع"/></div>
+    </div>
+    <div class="glass-panel border border-pink-500/25">
+      <p class="text-xs text-outline mb-2">تراكم أطوال الجدران</p>
+      <div class="flex gap-2">
+        <div class="input-wrapper flex-1"><div class="snipe-btn" onclick="fillLaserVal('wa_curr_len')"><i class="fas fa-crosshairs"></i></div><input id="wa_curr_len" inputmode="decimal" class="wade-input text-on-surface" placeholder="طول الجدار"/></div>
+        <button class="btn-main !w-12 !p-0" onclick="addWallToList()"><i class="fas fa-plus"></i></button>
+      </div>
+      <div id="wallsList" class="mt-3 flex flex-wrap gap-2"></div>
+    </div>
+    <div class="glass p-6 text-center rounded-2xl border border-cyber-blue/35 space-y-3">
+      <p class="text-xs text-outline">إجمالي مساحة الجدران</p>
+      <div id="wa_total" class="text-4xl digital font-bold text-cyber-blue">0.00 m²</div>
+      <button class="btn-main" onclick="transferQuickWallsToFH()"><i class="fas fa-share-square"></i> ترحيل إلى الذرعة الشاملة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODALS ================= -->
+<!-- NEW PROJECT MODAL -->
+<div id="newProjectModal" class="modal-overlay p-4">
+  <div class="glass bg-surface p-6 rounded-3xl w-full max-w-sm border border-glass-border space-y-4">
+    <h3 class="text-center font-extrabold text-lg text-on-surface">مشروع جديد</h3>
+    <input id="newProjName" placeholder="اسم الزبون / المشروع" class="w-full p-3.5 bg-surface-container-low rounded-xl text-on-surface outline-none border border-glass-border text-center focus:border-cyber-blue"/>
+    <div class="flex gap-2.5">
+      <button class="flex-1 btn-main" onclick="saveNewProject()">حفظ</button>
+      <button class="flex-1 bg-surface-container-high py-3 rounded-xl font-bold text-sm text-on-surface border border-glass-border" onclick="closeModal('newProjectModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-overlay p-4">
+  <div class="glass bg-surface p-6 rounded-3xl w-full max-w-sm border border-glass-border space-y-5">
+    <h3 class="text-center font-extrabold text-lg border-b border-glass-border pb-3 text-on-surface">الإعدادات</h3>
+    <div>
+      <p class="text-xs text-outline mb-2">العملة الافتراضية</p>
+      <div class="seg-control">
+        <button id="cur_IQD" class="seg-btn active" onclick="setCurrency('IQD')">دينار (IQD)</button>
+        <button id="cur_USD" class="seg-btn" onclick="setCurrency('USD')">دولار ($)</button>
+      </div>
+    </div>
+    <div>
+      <div class="flex justify-between mb-1.5">
+        <p class="text-xs text-outline">نسبة التلف (Waste)</p>
+        <span id="wasteVal" class="text-cyber-blue font-bold text-xs digital">5%</span>
+      </div>
+      <input id="wasteSlider" type="range" min="0" max="20" value="5" oninput="setWaste(this.value)" class="w-full accent-cyber-blue"/>
+    </div>
+    <div class="flex flex-col gap-2.5 pt-3 border-t border-glass-border">
+      <button class="bg-data-yellow text-background py-3 rounded-xl font-bold text-sm" onclick="closeModal('settingsModal'); triggerInstallFlow();"><i class="fas fa-mobile-alt ml-1"></i> تثبيت التطبيق (آيفون / أندرويد)</button>
+      <button class="bg-cyber-blue/15 text-cyber-blue py-3 rounded-xl font-bold text-sm border border-cyber-blue/25" onclick="exportData()"><i class="fas fa-cloud-upload-alt ml-1"></i> نسخ احتياطي للمشاريع (JSON)</button>
+      <label class="bg-success-green/15 text-success-green py-3 rounded-xl font-bold text-sm text-center cursor-pointer border border-success-green/25">
+        <i class="fas fa-cloud-download-alt ml-1"></i> استرجاع البيانات من ملف
+        <input type="file" accept=".json,application/json" class="hidden" onchange="importData(this)"/>
+      </label>
+    </div>
+    <button class="w-full bg-surface-container-high py-3 rounded-xl font-bold text-sm text-on-surface border border-glass-border" onclick="closeModal('settingsModal')">إغلاق</button>
+  </div>
+</div>
+
+<!-- LASER / BLUETOOTH MODAL -->
+<div id="laserModal" class="modal-overlay p-4">
+  <div class="glass bg-surface p-6 rounded-3xl w-full max-w-sm border border-glass-border space-y-4">
+    <h3 class="text-center font-extrabold text-lg text-cyber-blue"><i class="fab fa-bluetooth-b ml-1"></i> جهاز الليزر (BLE)</h3>
+    <p id="btInfoText" class="text-xs text-outline text-center leading-relaxed">يمكنك ربط جهاز قياس ليزر عبر بلوتوث Chrome (أندرويد) أو استخدام محاكي الليزر للتجربة على أي جهاز (بما فيها آيفون).</p>
+    <button class="btn-main" onclick="connectRealBluetooth()"><i class="fab fa-bluetooth"></i> البحث عن جهاز ليزر (BLE)</button>
+    <div class="bg-surface-container-low p-3.5 rounded-2xl border border-glass-border space-y-2.5">
+      <div class="flex justify-between items-center">
+        <span class="text-xs font-bold text-data-yellow">وضع محاكي الليزر للتجربة</span>
+        <input id="simToggle" type="checkbox" onchange="toggleLaserSim(this.checked)" class="w-5 h-5 accent-data-yellow rounded"/>
+      </div>
+      <div class="flex justify-between text-xs text-outline">
+        <span>القراءة الحالية:</span>
+        <span id="simValDisplay" class="digital text-data-yellow">0.000 m</span>
+      </div>
+      <input id="simRange" type="range" min="0" max="20" step="0.05" value="3.45" oninput="setSimLaser(this.value)" class="w-full accent-data-yellow"/>
+    </div>
+    <button class="w-full bg-surface-container-high py-3 rounded-xl font-bold text-sm text-on-surface border border-glass-border" onclick="closeModal('laserModal')">إغلاق</button>
+  </div>
+</div>
+
+<!-- IOS INSTALL GUIDE MODAL -->
+<div id="iosInstallModal" class="modal-overlay p-4">
+  <div class="glass bg-surface p-6 rounded-3xl w-full max-w-sm border border-cyber-blue/40 space-y-4 text-center">
+    <img src="./icon-192.png" alt="Wade Pro" class="w-16 h-16 rounded-2xl mx-auto shadow-lg"/>
+    <h3 class="font-extrabold text-lg text-on-surface">تثبيت Wade Pro على هاتفك</h3>
+    <div id="installGuideBody" class="text-sm text-outline text-right space-y-2.5 bg-surface-container-low p-4 rounded-2xl border border-glass-border leading-relaxed"></div>
+    <button class="btn-main" onclick="closeModal('iosInstallModal')">حسناً، فهمت</button>
+  </div>
+</div>
+
+<!-- PROJECT DETAILS MODAL -->
+<div id="projectDetailsModal" class="modal-overlay items-end sm:items-center p-0 sm:p-4">
+  <div class="bg-surface-container-lowest w-full sm:w-[600px] h-[92vh] sm:max-h-[90vh] sm:rounded-3xl rounded-t-3xl flex flex-col overflow-hidden border border-glass-border">
+    <div class="p-3.5 flex justify-between items-center border-b border-glass-border bg-surface-container-high modal-header shrink-0">
+      <button class="text-xs font-bold text-outline bg-surface-container-low border border-glass-border px-3.5 py-2 rounded-xl" onclick="closeModal('projectDetailsModal')"><i class="fas fa-arrow-right ml-1"></i> رجوع</button>
+      <h3 id="viewProjName" class="font-extrabold text-base text-on-surface truncate px-2"></h3>
+      <button aria-label="إعادة تسمية" class="w-9 h-9 rounded-xl bg-surface-container-low border border-glass-border text-cyber-blue" onclick="renameCurrentProject()"><i class="fas fa-pen text-xs"></i></button>
+    </div>
+
+    <div class="flex bg-surface-container border-b border-glass-border shrink-0 no-print">
+      <button id="pTab_boq" class="flex-1 py-3 text-sm font-bold text-on-surface border-b-2 border-primary bg-surface-container-high" onclick="switchProjTab('boq')">الكشفية (الكميات)</button>
+      <button id="pTab_chat" class="flex-1 py-3 text-sm font-bold text-outline border-b-2 border-transparent" onclick="switchProjTab('chat')">الصور والملاحظات</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto custom-scroll bg-background">
+      <div id="pContent_boq" class="p-4 space-y-3"><div id="viewProjContent"></div></div>
+      <div id="pContent_chat" class="hidden p-4 space-y-3"><div id="projChatArea"></div></div>
+    </div>
+
+    <div id="chatInputArea" class="hidden p-3 bg-surface-container-high border-t border-glass-border shrink-0 no-print" style="padding-bottom: calc(12px + var(--safe-bottom));">
+      <div class="flex items-end gap-2 bg-surface-container-lowest p-1.5 rounded-2xl border border-glass-border">
+        <label class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center cursor-pointer text-cyber-blue shrink-0 border border-glass-border">
+          <i class="fas fa-camera"></i>
+          <input type="file" accept="image/*" class="hidden" onchange="addChatPhoto(this)"/>
+        </label>
+        <textarea id="chatInput" rows="1" placeholder="اكتب ملاحظة الموقع..." class="flex-1 bg-transparent border-none p-2 text-sm outline-none resize-none text-on-surface"></textarea>
+        <button class="w-10 h-10 rounded-full bg-cyber-blue text-white flex items-center justify-center shrink-0" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- Print Invoice -->
+    <div id="invoiceArea" class="hidden">
+      <div style="padding:24px; direction:rtl; font-family:Tajawal,sans-serif; color:#000;">
+        <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:18px;">
+          <h1 style="font-size:22px; font-weight:bold; margin:0;">فاتورة / كشف كميات هندسي</h1>
+          <p style="margin:4px 0;">WADE PRO ENGINEERING</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
+          <p><b>العميل:</b> <span id="printName"></span></p>
+          <p><b>التاريخ:</b> <span id="printDate"></span></p>
+        </div>
+        <table>
+          <thead><tr><th>البيان</th><th>التفاصيل / الأبعاد</th><th>الكمية / المساحة</th></tr></thead>
+          <tbody id="printBody"></tbody>
+        </table>
+        <div style="margin-top:32px; border-top:1px solid #000; padding-top:10px; display:flex; justify-content:space-between;">
+          <p>التوقيع: ....................</p>
+          <p style="font-weight:bold;">الإجمالي: <span id="printTotal">-</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="projFooterActions" class="p-3 border-t border-glass-border bg-surface-container flex gap-2 no-print shrink-0" style="padding-bottom: calc(12px + var(--safe-bottom));">
+      <button class="flex-1 bg-surface-container-highest text-on-surface border border-glass-border py-3 rounded-xl font-bold text-sm" onclick="window.print()"><i class="fas fa-print ml-1"></i> حفظ PDF</button>
+      <button id="waShareBtn" class="flex-1 bg-success-green text-background py-3 rounded-xl font-bold text-sm"><i class="fab fa-whatsapp ml-1"></i> إرسال التقرير</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN IMAGE VIEWER -->
+<div id="photoLightbox" class="modal-overlay p-4" onclick="closeModal('photoLightbox')">
+  <img id="lightboxImg" src="" alt="صورة الموقع" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain"/>
+</div>
+
+<!-- TOAST -->
+<div id="successToast" class="fixed left-1/2 -translate-x-1/2 bg-success-green px-5 py-2.5 rounded-full text-background font-bold text-sm opacity-0 pointer-events-none transition-all z-[200] shadow-xl flex items-center gap-2 whitespace-nowrap" style="top: calc(76px + var(--safe-top));">
+  <i class="fas fa-check-circle"></i> <span id="toastMsg"></span>
+</div>
+
+<script>
+// ==================== PWA SERVICE WORKER & INSTALL ====================
+let deferredInstallPrompt = null;
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (!isStandalone) {
+    document.getElementById('installBanner').classList.remove('hidden');
+    document.getElementById('installHintText').textContent = 'اضغط «تثبيت» لإضافة التطبيق للشاشة الرئيسية';
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  document.getElementById('installBanner').classList.add('hidden');
+  showToast('تم تثبيت Wade Pro على هاتفك بنجاح');
+});
+
+function triggerInstallFlow() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+    return;
+  }
+  const body = document.getElementById('installGuideBody');
+  if (isIos) {
+    body.innerHTML = `
+      <p><b>لتثبيت التطبيق على الآيفون (Safari):</b></p>
+      <p>1) افتح هذا الرابط في متصفح <b>Safari</b>.</p>
+      <p>2) اضغط زر <b>المشاركة</b> <i class="fas fa-arrow-up-from-bracket text-cyber-blue"></i> أسفل الشاشة.</p>
+      <p>3) مرّر للأسفل واختر <b>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</b> ثم <b>إضافة</b>.</p>
+    `;
+  } else {
+    body.innerHTML = `
+      <p><b>لتثبيت التطبيق على أندرويد (Chrome):</b></p>
+      <p>1) اضغط قائمة النقاط الثلاث <b>(⋮)</b> أعلى يمين المتصفح.</p>
+      <p>2) اختر <b>«تثبيت التطبيق» (Install app)</b> أو <b>«الإضافة إلى الشاشة الرئيسية»</b>.</p>
+      <p>3) سيعمل التطبيق بأيقونته الكاملة وبدون إنترنت.</p>
+    `;
+  }
+  document.getElementById('iosInstallModal').style.display = 'flex';
+}
+
+// ==================== NUMERIC HELPER (ARABIC + EASTERN DIGITS) ====================
+function parseNum(val) {
+  if (val === null || val === undefined) return 0;
+  const normalized = String(val)
+    .replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
+    .replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)])
+    .replace(/[٫,،]/g, '.')
+    .trim();
+  const n = parseFloat(normalized);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ==================== GLOBAL STATE ====================
+let projects = [];
+let currentSessionLog = { rooms: [], openings: [] };
+let fhMode = 'room';
+let deduction_mode = 'full';
+let curMat = 'brick';
+let brickType = 24;
+let appSettings = { waste: 5, currency: 'IQD', audio: true, sun: false };
+let currentViewedProject = null;
+let laserVal = 0;
+let laserSimEnabled = false;
+let bleConnected = false;
+let audioCtx = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  try { const p = localStorage.getItem('projects'); if (p) projects = JSON.parse(p); } catch { projects = []; }
+  try { const s = localStorage.getItem('wade_settings'); if (s) appSettings = { ...appSettings, ...JSON.parse(s) }; } catch {}
+  if (appSettings.sun) {
+    document.body.classList.add('sun-mode');
+    document.getElementById('sunBtn').innerHTML = '<i class="fas fa-moon text-xs"></i>';
+  }
+  updateAudioBtnUI();
+  renderProjects();
+  updateSettingsUI();
+  if (!isStandalone) {
+    document.getElementById('installBanner').classList.remove('hidden');
+  }
+});
+
+function saveProjectsStorage() {
+  try { localStorage.setItem('projects', JSON.stringify(projects)); }
+  catch { showToast('الذاكرة ممتلئة — يرجى حذف صور قديمة أو عمل نسخة احتياطية'); }
+}
+
+// ==================== AUDIO FEEDBACK ====================
+function playTone(freq = 880, dur = 0.08) {
+  if (!appSettings.audio) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+
+function toggleGlobalAudio() {
+  appSettings.audio = !appSettings.audio;
+  localStorage.setItem('wade_settings', JSON.stringify(appSettings));
+  updateAudioBtnUI();
+  if (appSettings.audio) playTone(920, 0.08);
+}
+
+function updateAudioBtnUI() {
+  document.getElementById('globalAudioBtn').innerHTML = appSettings.audio
+    ? '<i class="fas fa-volume-up text-xs text-neon-cyan"></i>'
+    : '<i class="fas fa-volume-mute text-xs text-outline"></i>';
+}
+
+// ==================== NAVIGATION & UI ====================
+function switchTab(t) {
+  document.querySelectorAll('.page-section').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab_' + t).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn_' + t).classList.add('active');
+  populateProjectSelects();
+  if (t === 'sketch') setTimeout(initSketch, 30);
+  if (t === 'cam') startCamera();
+  else stopCamera();
+}
+
+function openTool(id) {
+  const el = document.getElementById('tool_' + id);
+  el.classList.remove('hidden');
+  requestAnimationFrame(() => el.classList.add('open'));
+  populateProjectSelects();
+}
+
+function closeTools() {
+  document.querySelectorAll('.tool-overlay').forEach(t => {
+    t.classList.remove('open');
+    setTimeout(() => t.classList.add('hidden'), 280);
+  });
+}
+
+function openProjectModal() {
+  document.getElementById('newProjName').value = '';
+  document.getElementById('newProjectModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('newProjName').focus(), 100);
+}
+function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+function openLaserModal() { document.getElementById('laserModal').style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function toggleSunMode() {
+  document.body.classList.toggle('sun-mode');
+  appSettings.sun = document.body.classList.contains('sun-mode');
+  localStorage.setItem('wade_settings', JSON.stringify(appSettings));
+  document.getElementById('sunBtn').innerHTML = appSettings.sun
+    ? '<i class="fas fa-moon text-xs"></i>'
+    : '<i class="fas fa-sun text-xs"></i>';
+}
+
+let toastTimer = null;
+function showToast(m) {
+  const t = document.getElementById('successToast');
+  document.getElementById('toastMsg').textContent = m;
+  t.classList.remove('opacity-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+}
+
+// ==================== BLE LASER & SIMULATOR ====================
+function updateLaserDisplay(val) {
+  laserVal = Number(val) || 0;
+  document.getElementById('globalLaserVal').textContent = laserVal.toFixed(3) + ' m';
+  document.getElementById('simValDisplay').textContent = laserVal.toFixed(3) + ' m';
+  if (document.getElementById('tool_stake_out').classList.contains('open')) updateStakeOut();
+}
+
+function updateBtIndicator() {
+  const dot = document.getElementById('btStatus');
+  if (bleConnected) dot.className = 'w-2.5 h-2.5 bg-success-green rounded-full shadow-[0_0_8px_#22c55e]';
+  else if (laserSimEnabled) dot.className = 'w-2.5 h-2.5 bg-data-yellow rounded-full shadow-[0_0_8px_#eab308]';
+  else dot.className = 'w-2.5 h-2.5 bg-error-red rounded-full shadow-[0_0_8px_#ef4444]';
+}
+
+function toggleLaserSim(enabled) {
+  laserSimEnabled = enabled;
+  if (enabled && laserVal <= 0) updateLaserDisplay(3.45);
+  updateBtIndicator();
+  showToast(enabled ? 'تم تفعيل محاكي الليزر' : 'تم إيقاف محاكي الليزر');
+}
+
+function setSimLaser(v) {
+  laserSimEnabled = true;
+  document.getElementById('simToggle').checked = true;
+  updateLaserDisplay(parseFloat(v));
+  updateBtIndicator();
+}
+
+async function connectRealBluetooth() {
+  if (!navigator.bluetooth) {
+    showToast('متصفحك لا يدعم Web Bluetooth — استخدم محاكي الليزر أو Chrome على أندرويد');
+    return;
+  }
+  try {
+    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    const server = await device.gatt.connect();
+    bleConnected = true;
+    updateBtIndicator();
+    showToast('متصل بـ ' + (device.name || 'جهاز ليزر'));
+    const services = await server.getPrimaryServices();
+    for (const s of services) {
+      const chars = await s.getCharacteristics();
+      for (const c of chars) {
+        if (c.properties.notify) {
+          await c.startNotifications();
+          c.addEventListener('characteristicvaluechanged', (ev) => {
+            const dv = ev.target.value;
+            const text = new TextDecoder().decode(dv.buffer).trim();
+            const m = text.match(/(\d+\.\d+)/);
+            if (m) updateLaserDisplay(parseFloat(m[1]));
+            else if (dv.byteLength === 4) {
+              const f = dv.getFloat32(0, true);
+              if (f > 0.01 && f < 250) updateLaserDisplay(f);
+            }
+          });
+        }
+      }
+    }
+    closeModal('laserModal');
+  } catch (e) {
+    showToast('لم يتم الاتصال بجهاز ليزر');
+  }
+}
+
+function getSnipedLaserValue() {
+  if (bleConnected && laserVal > 0) return laserVal;
+  if (laserSimEnabled) {
+    const sim = Number((Math.random() * 4.5 + 1.8).toFixed(2));
+    updateLaserDisplay(sim);
+    return sim;
+  }
+  if (laserVal > 0) return laserVal;
+  return null;
+}
+
+function fillLaserVal(id) {
+  const v = getSnipedLaserValue();
+  if (v === null) {
+    showToast('فعّل الليزر أو محاكي الليزر من أيقونة البلوتوث بالأعلى');
+    openLaserModal();
+    return;
+  }
+  const el = document.getElementById(id);
+  if (el) {
+    el.value = v.toFixed(2);
+    el.dispatchEvent(new Event('input'));
+    playTone(1040, 0.07);
+  }
+}
+
+// ==================== 1. FULL HOUSE ====================
+function setFHMode(m) {
+  fhMode = m;
+  document.getElementById('btn_fh_room').classList.toggle('active', m === 'room');
+  document.getElementById('btn_fh_room_noceil').classList.toggle('active', m === 'room_noceil');
+  document.getElementById('btn_fh_wall').classList.toggle('active', m === 'wall');
+  const isWall = m === 'wall';
+  document.getElementById('fh_room_inputs').classList.toggle('hidden', isWall);
+  document.getElementById('fh_wall_inputs').classList.toggle('hidden', !isWall);
+  document.getElementById('fh_h_wrapper').classList.toggle('hidden', isWall);
+  document.getElementById('fh_add_title').textContent =
+    m === 'room' ? 'قياسات الغرفة (جدران + سقف)' : (m === 'room_noceil' ? 'قياسات الغرفة (جدران فقط بدون سقف)' : 'قياسات الجدار / القاطع');
+}
+
+function addFHItem() {
+  const multiplier = Math.max(1, Math.round(parseNum(document.getElementById('fh_multiplier').value) || 1));
+  if (fhMode !== 'wall') {
+    const h = parseNum(document.getElementById('fh_height').value);
+    const l = parseNum(document.getElementById('fh_len').value);
+    const w = parseNum(document.getElementById('fh_wid').value);
+    if (h <= 0 || l <= 0 || w <= 0) return showToast('يرجى إدخال الطول والعرض والارتفاع');
+    const walls = 2 * (l + w) * h;
+    const singleArea = fhMode === 'room' ? (walls + l * w) : walls;
+    const label = fhMode === 'room' ? 'غرفة' : 'غرفة بدون سقف';
+    currentSessionLog.rooms.unshift({ type: label, l, w, h, count: multiplier, area: singleArea * multiplier });
+    document.getElementById('fh_len').value = '';
+    document.getElementById('fh_wid').value = '';
+  } else {
+    const l = parseNum(document.getElementById('fh_wall_len').value);
+    const w = parseNum(document.getElementById('fh_wall_width').value);
+    if (l <= 0 || w <= 0) return showToast('يرجى إدخال الطول والعرض للجدار');
+    currentSessionLog.rooms.unshift({ type: 'جدار', l, w, h: 0, count: multiplier, area: l * w * multiplier });
+    document.getElementById('fh_wall_len').value = '';
+  }
+  document.getElementById('fh_multiplier').value = '1';
+  playTone(880, 0.06);
+  renderFHLogAndTotals();
+}
+
+function addFHOpeningToTotal() {
+  const w = parseNum(document.getElementById('fh_op_w').value);
+  const h = parseNum(document.getElementById('fh_op_h').value);
+  const multiplier = Math.max(1, Math.round(parseNum(document.getElementById('fh_op_multiplier').value) || 1));
+  if (w <= 0 || h <= 0) return showToast('يرجى إدخال عرض وارتفاع الفتحة');
+  currentSessionLog.openings.unshift({ w, h, count: multiplier, area: w * h * multiplier });
+  document.getElementById('fh_op_w').value = '';
+  document.getElementById('fh_op_h').value = '';
+  document.getElementById('fh_op_multiplier').value = '1';
+  renderFHLogAndTotals();
+}
+
+function removeFHRoom(idx) {
+  currentSessionLog.rooms.splice(idx, 1);
+  renderFHLogAndTotals();
+}
+
+function removeFHOpening(idx) {
+  currentSessionLog.openings.splice(idx, 1);
+  renderFHLogAndTotals();
+}
+
+function undoLastFHItem() {
+  if (currentSessionLog.rooms.length === 0 && currentSessionLog.openings.length === 0) return showToast('القائمة فارغة');
+  if (currentSessionLog.rooms.length > 0) {
+    currentSessionLog.rooms.shift();
+    showToast('تم التراجع عن آخر قياس');
+  } else {
+    currentSessionLog.openings.shift();
+    showToast('تم التراجع عن آخر فتحة');
+  }
+  renderFHLogAndTotals();
+}
+
+function renderFHLogAndTotals() {
+  const gross = currentSessionLog.rooms.reduce((s, r) => s + r.area, 0);
+  const ops = currentSessionLog.openings.reduce((s, o) => s + o.area, 0);
+  const ded = deduction_mode === 'full' ? ops : (deduction_mode === 'half' ? ops / 2 : 0);
+  document.getElementById('fh_net_total').textContent = Math.max(0, gross - ded).toFixed(2);
+  calcFHTotalCost();
+
+  const log = document.getElementById('houseListLog');
+  log.innerHTML = '';
+  currentSessionLog.rooms.forEach((r, idx) => {
+    const desc = r.type === 'جدار' ? `جدار ${r.l}×${r.w}` : `${r.type} ${r.l}×${r.w}`;
+    log.insertAdjacentHTML('beforeend',
+      `<div class="flex justify-between items-center text-neon-cyan bg-surface-container-low px-2.5 py-1.5 rounded-lg border border-glass-border text-xs">
+        <span>${desc}${r.count > 1 ? ` (×${r.count})` : ''}</span>
+        <div class="flex items-center gap-2"><span class="digital">+${r.area.toFixed(2)}</span><button onclick="removeFHRoom(${idx})" class="text-error-red px-1"><i class="fas fa-times"></i></button></div>
+      </div>`);
+  });
+  currentSessionLog.openings.forEach((o, idx) => {
+    log.insertAdjacentHTML('beforeend',
+      `<div class="flex justify-between items-center text-error-red bg-error-red/10 px-2.5 py-1.5 rounded-lg border border-error-red/20 text-xs">
+        <span>فتحة ${o.w}×${o.h}${o.count > 1 ? ` (×${o.count})` : ''}</span>
+        <div class="flex items-center gap-2"><span class="digital">-${o.area.toFixed(2)}</span><button onclick="removeFHOpening(${idx})" class="text-error-red px-1"><i class="fas fa-times"></i></button></div>
+      </div>`);
+  });
+}
+
+function calcFHTotalCost() {
+  const net = parseNum(document.getElementById('fh_net_total').textContent);
+  const price = parseNum(document.getElementById('fh_price').value);
+  document.getElementById('fh_total_cost').textContent = Math.round(net * price).toLocaleString('en-US');
+}
+
+function updateFHDeduction(t) { deduction_mode = t; renderFHLogAndTotals(); }
+
+function resetAll() {
+  if (confirm('مسح كافة القياسات الحالية؟')) {
+    currentSessionLog = { rooms: [], openings: [] };
+    renderFHLogAndTotals();
+  }
+}
+
+function loadFHFromSelectedProject() {
+  const id = document.getElementById('fh_project_select').value;
+  const p = projects.find(x => String(x.id) === String(id));
+  if (!p || !p.measurements?.details) return showToast('لا توجد ذرعة محفوظة لهذا المشروع');
+  currentSessionLog = JSON.parse(JSON.stringify(p.measurements.details));
+  if (p.costs?.full_house_unit) document.getElementById('fh_price').value = p.costs.full_house_unit;
+  renderFHLogAndTotals();
+  showToast('تم تحميل ذرعة المشروع');
+}
+
+// ==================== 2. MATERIALS ====================
+function switchMatTab(t) {
+  curMat = t;
+  document.querySelectorAll('#tool_materials .seg-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn_' + t).classList.add('active');
+  ['brick_extra', 'paint_extra', 'tile_extra', 'conc_extra'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  if (t === 'brick') document.getElementById('brick_extra').classList.remove('hidden');
+  if (t === 'paint') document.getElementById('paint_extra').classList.remove('hidden');
+  if (t === 'tile') document.getElementById('tile_extra').classList.remove('hidden');
+  if (t === 'conc') document.getElementById('conc_extra').classList.remove('hidden');
+}
+
+function setBrickType(val) {
+  brickType = val;
+  document.getElementById('btn_b12').className = val === 12 ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-data-yellow text-background' : 'flex-1 py-2 text-xs font-bold rounded-lg text-data-yellow border border-data-yellow';
+  document.getElementById('btn_b24').className = val === 24 ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-data-yellow text-background' : 'flex-1 py-2 text-xs font-bold rounded-lg text-data-yellow border border-data-yellow';
+}
+
+function calcMaterials() {
+  const l = parseNum(document.getElementById('matL').value);
+  const h = parseNum(document.getElementById('matH').value);
+  if (l <= 0 || h <= 0) return showToast('يرجى إدخال الطول والارتفاع/العرض');
+  const area = l * h;
+  const wm = 1 + (appSettings.waste / 100);
+  let html = '', data = {};
+
+  if (curMat === 'brick') {
+    const bricks = Math.ceil(area * (brickType === 24 ? 110 : 55) * wm);
+    const cem = Math.ceil((bricks / 1000) * 3);
+    const sand = ((bricks / 1000) * 0.5).toFixed(1);
+    data = { type: 'brick', brickType, count: bricks, cem, sand };
+    html = `<div class="flex justify-between"><span>طابوق (${brickType} سم + تلف ${appSettings.waste}%):</span><b class="digital text-data-yellow">${bricks}</b></div>
+            <div class="flex justify-between border-t border-glass-border pt-2"><span>أسمنت مطلوب:</span><b>${cem} كيس</b></div>
+            <div class="flex justify-between"><span>رمل مطلوب:</span><b>${sand} m³</b></div>`;
+  } else if (curMat === 'block') {
+    const count = Math.ceil(area * 12.5 * wm);
+    const cem = Math.ceil(area * 0.25);
+    data = { type: 'block', count, cem };
+    html = `<div class="flex justify-between"><span>بلوك بناء (+تلف ${appSettings.waste}%):</span><b class="digital text-data-yellow">${count} بلوكة</b></div>
+            <div class="flex justify-between border-t border-glass-border pt-2"><span>أسمنت مقترح:</span><b>${cem} كيس</b></div>`;
+  } else if (curMat === 'tile') {
+    const size = parseNum(document.getElementById('tileSize').value) || 0.36;
+    const pcs = Math.ceil((area / size) * wm);
+    data = { type: 'tile', pcs, size };
+    html = `<div class="flex justify-between"><span>عدد القطع (+تلف ${appSettings.waste}%):</span><b class="digital text-data-yellow">${pcs} قطعة</b></div>
+            <div class="flex justify-between border-t border-glass-border pt-2"><span>المساحة الصافية:</span><b>${area.toFixed(2)} m²</b></div>`;
+  } else if (curMat === 'paint') {
+    const layers = parseInt(document.getElementById('paintLayers').value, 10) || 2;
+    const gal = Math.ceil(((area * layers) / 35) * wm);
+    data = { type: 'paint', gal, layers };
+    html = `<div class="flex justify-between"><span>عدد الغالونات (+تلف ${appSettings.waste}%):</span><b class="digital text-data-yellow">${gal} غالون</b></div>
+            <div class="flex justify-between border-t border-glass-border pt-2"><span>المساحة (${layers} أوجه):</span><b>${area.toFixed(2)} m²</b></div>`;
+  } else if (curMat === 'conc') {
+    const th = Math.max(0.01, parseNum(document.getElementById('concH_mat').value) || 0.1);
+    const vol = (area * th * wm).toFixed(2);
+    const cem = Math.ceil(vol * 7);
+    const sand = (vol * 0.45).toFixed(2);
+    const grav = (vol * 0.90).toFixed(2);
+    data = { type: 'conc', vol, cem, sand, grav };
+    html = `<div class="flex justify-between"><span>حجم الصب (+تلف ${appSettings.waste}%):</span><b class="digital text-data-yellow">${vol} m³</b></div>
+            <div class="flex justify-between border-t border-glass-border pt-2"><span>أسمنت:</span><b>${cem} كيس</b></div>
+            <div class="flex justify-between"><span>رمل / حصى:</span><b>${sand} / ${grav} m³</b></div>`;
+  } else if (curMat === 'gypsum') {
+    const tiles = Math.ceil((area / 0.36) * wm);
+    const mainT = Math.ceil((Math.ceil(h / 1.2) * l) / 3.6);
+    const cross120 = Math.ceil(area / 0.72);
+    const cross60 = Math.ceil(area / 0.36);
+    const angle = Math.ceil(((l + h) * 2) / 3);
+    data = { type: 'gypsum', tiles, mainT, cross120, cross60, angle };
+    html = `<div class="flex justify-between"><span>بلاطات 60×60 (+تلف ${appSettings.waste}%):</span><b class="digital text-data-yellow">${tiles}</b></div>
+            <div class="flex justify-between border-t border-glass-border pt-2 text-xs text-outline"><span>Main T (3.6m):</span><b>${mainT}</b></div>
+            <div class="flex justify-between text-xs text-outline"><span>Cross 1.2m / 0.6m:</span><b>${cross120} / ${cross60}</b></div>
+            <div class="flex justify-between text-xs text-outline"><span>زاوية جدار (3m):</span><b>${angle}</b></div>`;
+  }
+  const box = document.getElementById('matResults');
+  box.innerHTML = html;
+  box.dataset.res = JSON.stringify(data);
+  box.classList.remove('hidden');
+}
+
+// ==================== 3. PYTHAGORAS ====================
+function calcPyt() {
+  const h = parseNum(document.getElementById('val_hyp').value);
+  const b = parseNum(document.getElementById('val_base').value);
+  document.getElementById('res_pyth').textContent = (h > b && h > 0 && b >= 0)
+    ? Math.sqrt(h * h - b * b).toFixed(2) + ' m'
+    : '0.00 m';
+}
+function capturePyt(t) {
+  fillLaserVal('val_' + t);
+  calcPyt();
+}
+
+// ==================== 4. SPIRIT LEVEL (HORIZ + VERT + ZERO) ====================
+let levelMode = 'horiz';
+let levelZeroOffset = 0;
+let lastRawAngle = 0;
+let levelListening = false;
+
+function setLevelMode(m) {
+  levelMode = m;
+  levelZeroOffset = 0;
+  document.getElementById('lvl_mode_horiz').classList.toggle('active', m === 'horiz');
+  document.getElementById('lvl_mode_vert').classList.toggle('active', m === 'vert');
+}
+
+function zeroLevel() {
+  levelZeroOffset = lastRawAngle;
+  showToast('تم تصفير الميزان عند الوضعية الحالية');
+}
+
+function requestLevelPerm() {
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission().then(r => {
+      if (r === 'granted') startLevel();
+      else showToast('يرجى السماح بصلاحية مستشعرات الحركة من إعدادات Safari');
+    }).catch(() => showToast('تعذر تفعيل الحساسات'));
+  } else {
+    startLevel();
+  }
+}
+
+function startLevel() {
+  if (!levelListening) {
+    levelListening = true;
+    window.addEventListener('deviceorientation', (e) => {
+      if (!document.getElementById('tool_level').classList.contains('open')) return;
+      if (e.beta === null && e.gamma === null) return;
+      const beta = e.beta || 0;
+      const gamma = e.gamma || 0;
+      lastRawAngle = levelMode === 'horiz' ? beta : (90 - Math.abs(beta));
+      const angle = lastRawAngle - levelZeroOffset;
+      const isBalanced = Math.abs(angle) < 0.8 && (levelMode === 'vert' || Math.abs(gamma) < 1.2);
+      const color = isBalanced ? '#22c55e' : '#eab308';
+      const angleEl = document.getElementById('tiltAngle');
+      angleEl.textContent = Math.abs(angle).toFixed(1) + '°';
+      angleEl.style.color = color;
+      document.getElementById('levelStatusText').textContent = isBalanced
+        ? (levelMode === 'horiz' ? 'مستوى أفقي متوازن تماماً' : 'عمودي (شاقولي) متوازن تماماً')
+        : 'الحساسات نشطة مباشرة';
+      const bx = 50 + Math.max(-42, Math.min(42, (levelMode === 'horiz' ? gamma : angle) * 1.6));
+      const by = 50 + Math.max(-42, Math.min(42, (levelMode === 'horiz' ? angle : 0) * 1.6));
+      const bubble = document.getElementById('lvlBubble');
+      bubble.style.left = bx + '%';
+      bubble.style.top = by + '%';
+      bubble.style.backgroundColor = color;
+      bubble.style.boxShadow = `0 0 22px ${color}`;
+    });
+  }
+  showToast('تم تفعيل القبان الرقمي');
+}
+
+// ==================== 5. STAKE OUT ====================
+let lastStakeHit = false;
+function manualSim(v) {
+  const m = (parseFloat(v) / 100);
+  document.getElementById('stakeSliderLabel').textContent = m.toFixed(2) + ' m';
+  updateLaserDisplay(m);
+}
+function updateStakeOut() {
+  const t = Math.max(0.05, parseNum(document.getElementById('stakeTarget').value) || 0.6);
+  const rem = laserVal % t;
+  const diff = Math.min(rem, t - rem);
+  const hit = laserVal > 0 && diff < 0.025;
+  const bar = document.getElementById('stakeBar');
+  const msg = document.getElementById('stakeMsg');
+  if (hit) {
+    bar.style.width = '100%';
+    bar.style.backgroundColor = '#22c55e';
+    msg.textContent = 'هدف مطابق تماماً';
+    if (!lastStakeHit) playTone(1240, 0.14);
+  } else {
+    const pct = laserVal <= 0 ? 10 : Math.max(10, Math.round((1 - diff / (t / 2)) * 92));
+    bar.style.width = pct + '%';
+    bar.style.backgroundColor = '#3b82f6';
+    msg.textContent = `تحرك... (${laserVal.toFixed(2)} m)`;
+  }
+  lastStakeHit = hit;
+}
+
+// ==================== 6. QUICK WALL ====================
+let wa_L = [];
+function addWallToList() {
+  const v = parseNum(document.getElementById('wa_curr_len').value);
+  if (v <= 0) return showToast('أدخل طولاً صحيحاً');
+  wa_L.push(v);
+  document.getElementById('wa_curr_len').value = '';
+  renderQuickWalls();
+}
+function removeQuickWall(idx) {
+  wa_L.splice(idx, 1);
+  renderQuickWalls();
+}
+function clearQuickWalls() {
+  wa_L = [];
+  renderQuickWalls();
+}
+function renderQuickWalls() {
+  const h = parseNum(document.getElementById('wa_height').value);
+  const totalLen = wa_L.reduce((a, b) => a + b, 0);
+  document.getElementById('wa_total').textContent = (totalLen * h).toFixed(2) + ' m²';
+  document.getElementById('wallsList').innerHTML = wa_L.map((v, i) =>
+    `<button onclick="removeQuickWall(${i})" class="bg-cyber-blue/15 px-2.5 py-1.5 rounded-lg text-cyber-blue border border-cyber-blue/30 text-xs digital">+ ${v.toFixed(2)}m ×</button>`
+  ).join('');
+}
+function transferQuickWallsToFH() {
+  const h = parseNum(document.getElementById('wa_height').value);
+  const totalLen = wa_L.reduce((a, b) => a + b, 0);
+  if (h <= 0 || totalLen <= 0) return showToast('أدخل الارتفاع وطول جدار واحد على الأقل');
+  currentSessionLog.rooms.unshift({ type: 'جدار', l: Number(totalLen.toFixed(2)), w: h, h: 0, count: 1, area: totalLen * h });
+  renderFHLogAndTotals();
+  showToast('تم ترحيل المساحة إلى الذرعة الشاملة');
+}
+
+// ==================== PROJECTS & VIEWER ====================
+function saveNewProject() {
+  const n = document.getElementById('newProjName').value.trim();
+  if (!n) return showToast('أدخل اسم المشروع');
+  projects.unshift({
+    id: Date.now(),
+    name: n,
+    date: new Date().toLocaleDateString('ar-IQ'),
+    measurements: {},
+    materials: {},
+    sketch: [],
+    chat: []
+  });
+  saveProjectsStorage();
+  renderProjects();
+  closeModal('newProjectModal');
+  showToast('تم إنشاء المشروع');
+}
+
+function renderProjects() {
+  const l = document.getElementById('projectsList');
+  const searchEl = document.getElementById('projSearch');
+  searchEl.classList.toggle('hidden', projects.length <= 3);
+  const q = (searchEl.value || '').trim().toLowerCase();
+  const filtered = q ? projects.filter(p => p.name.toLowerCase().includes(q)) : projects;
+
+  if (filtered.length === 0) {
+    l.innerHTML = `<div class="flex flex-col items-center justify-center py-6 text-outline border border-dashed border-glass-border rounded-2xl"><i class="fas fa-folder-open text-2xl mb-1.5"></i><span class="text-xs">لا توجد مشاريع بعد — اضغط (+) للبدء</span></div>`;
+  } else {
+    l.innerHTML = filtered.map(p => {
+      const areaBadge = p.measurements?.net ? `<span class="digital text-[11px] text-success-green mr-2">${Number(p.measurements.net).toFixed(1)} m²</span>` : '';
+      return `<div class="bg-surface-container-low p-3 rounded-2xl flex justify-between items-center cursor-pointer border border-glass-border" onclick="if(!event.target.closest('button')) viewProject(${p.id})">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 bg-gradient-to-br from-cyber-blue to-blue-700 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0">${escapeHtml(p.name.substring(0, 2))}</div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-on-surface truncate">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] text-outline">${escapeHtml(p.date)}${areaBadge}</div>
+          </div>
+        </div>
+        <button aria-label="حذف" onclick="deleteProj(event, ${p.id})" class="text-error-red w-10 h-10 rounded-xl flex items-center justify-center hover:bg-error-red/10 shrink-0"><i class="fas fa-trash text-sm"></i></button>
+      </div>`;
+    }).join('');
+  }
+  populateProjectSelects();
+}
+
+function deleteProj(e, id) {
+  e.stopPropagation();
+  if (confirm('حذف المشروع نهائياً؟')) {
+    projects = projects.filter(p => String(p.id) !== String(id));
+    saveProjectsStorage();
+    renderProjects();
+  }
+}
+
+function populateProjectSelects() {
+  const ids = ['fh_project_select', 'mat_project_select', 'sketch_project_select', 'cam_project_select'];
+  const opts = '<option value="">اختر مشروعاً...</option>' + projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+  ids.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = opts;
+    if (prev && projects.some(p => String(p.id) === String(prev))) sel.value = prev;
+    else if (projects.length > 0 && id !== 'sketch_project_select') sel.value = String(projects[0].id);
+  });
+}
+
+function saveToProject(tool) {
+  const selId = tool === 'full_house' ? 'fh_project_select' : 'mat_project_select';
+  const id = document.getElementById(selId).value;
+  if (!id) return showToast('يرجى اختيار مشروع أولاً');
+  const p = projects.find(x => String(x.id) === String(id));
+  if (!p) return;
+
+  if (tool === 'full_house') {
+    p.measurements = {
+      net: parseNum(document.getElementById('fh_net_total').textContent),
+      details: JSON.parse(JSON.stringify(currentSessionLog))
+    };
+    p.costs = {
+      full_house_total: document.getElementById('fh_total_cost').textContent,
+      full_house_unit: document.getElementById('fh_price').value
+    };
+  } else {
+    const raw = document.getElementById('matResults').dataset.res;
+    if (!raw) return showToast('احسب الكمية أولاً');
+    if (!p.materials) p.materials = {};
+    p.materials[curMat] = JSON.parse(raw);
+  }
+  saveProjectsStorage();
+  renderProjects();
+  showToast('تم الحفظ في المشروع بنجاح');
+}
+
+function renameCurrentProject() {
+  const p = projects.find(x => String(x.id) === String(currentViewedProject));
+  if (!p) return;
+  const next = prompt('الاسم الجديد للمشروع:', p.name);
+  if (next && next.trim()) {
+    p.name = next.trim();
+    saveProjectsStorage();
+    renderProjects();
+    viewProject(p.id);
+    showToast('تم تحديث اسم المشروع');
+  }
+}
+
+function switchProjTab(tab) {
+  document.getElementById('pTab_boq').className = tab === 'boq' ? 'flex-1 py-3 text-sm font-bold text-on-surface border-b-2 border-primary bg-surface-container-high' : 'flex-1 py-3 text-sm font-bold text-outline border-b-2 border-transparent';
+  document.getElementById('pTab_chat').className = tab === 'chat' ? 'flex-1 py-3 text-sm font-bold text-on-surface border-b-2 border-primary bg-surface-container-high' : 'flex-1 py-3 text-sm font-bold text-outline border-b-2 border-transparent';
+  document.getElementById('pContent_boq').classList.toggle('hidden', tab !== 'boq');
+  document.getElementById('pContent_chat').classList.toggle('hidden', tab !== 'chat');
+  document.getElementById('chatInputArea').classList.toggle('hidden', tab !== 'chat');
+  document.getElementById('projFooterActions').classList.toggle('hidden', tab !== 'boq');
+}
+
+function viewProject(id) {
+  currentViewedProject = id;
+  const p = projects.find(x => String(x.id) === String(id));
+  if (!p) return;
+  document.getElementById('viewProjName').textContent = p.name;
+  document.getElementById('printName').textContent = p.name;
+  document.getElementById('printDate').textContent = p.date;
+
+  const pb = document.getElementById('printBody'); pb.innerHTML = '';
+  const vc = document.getElementById('viewProjContent'); vc.innerHTML = '';
+  let waText = `📄 مشروع: *${p.name}*\n📅 ${p.date}\n==================\n`;
+  let grandTotal = 0;
+
+  if (p.measurements?.details?.rooms?.length > 0) {
+    let html = `<div class="glass p-4 rounded-2xl border border-glass-border space-y-2"><h4 class="font-bold text-neon-cyan border-b border-glass-border pb-2"><i class="fas fa-ruler-combined ml-1"></i> تفاصيل الذرعة</h4>`;
+    pb.innerHTML += `<tr><td colspan="3" style="background:#e2e8f0;font-weight:bold;text-align:center;">أعمال الذرعة والقياسات</td></tr>`;
+    p.measurements.details.rooms.forEach((r, i) => {
+      const desc = r.type === 'جدار' ? `جدار (${r.l}×${r.w})` : `${r.type} (${r.l}×${r.w}) H:${r.h}`;
+      const cnt = r.count > 1 ? ` ×${r.count}` : '';
+      html += `<div class="flex justify-between items-center text-xs bg-surface-container-low p-2 rounded-lg border border-glass-border"><span class="text-on-surface">${escapeHtml(desc + cnt)}</span><span class="digital text-neon-cyan">${Number(r.area).toFixed(2)} m²</span></div>`;
+      pb.innerHTML += `<tr><td>${escapeHtml(r.type)} ${i + 1}</td><td dir="ltr">${escapeHtml(desc + cnt)}</td><td>${Number(r.area).toFixed(2)} m²</td></tr>`;
+      waText += `▫️ ${desc}${cnt} = ${Number(r.area).toFixed(2)} m²\n`;
+    });
+    if (p.measurements.details.openings?.length > 0) {
+      p.measurements.details.openings.forEach(o => {
+        const cnt = o.count > 1 ? ` ×${o.count}` : '';
+        html += `<div class="flex justify-between items-center text-xs bg-error-red/10 p-2 rounded-lg border border-error-red/20 text-error-red"><span>فتحة ${o.w}×${o.h}${cnt}</span><span class="digital">-${Number(o.area).toFixed(2)} m²</span></div>`;
+        pb.innerHTML += `<tr><td style="color:red;">خصم فتحة</td><td dir="ltr">${o.w}×${o.h}${cnt}</td><td style="color:red;">-${Number(o.area).toFixed(2)} m²</td></tr>`;
+      });
+    }
+    html += `<div class="bg-success-green/15 p-3 rounded-xl text-center border border-success-green/30"><span class="block text-xs text-success-green">الصافي النهائي</span><span class="digital text-xl font-bold text-on-surface">${Number(p.measurements.net).toFixed(2)} m²</span></div>`;
+    pb.innerHTML += `<tr style="font-weight:bold;background:#f8fafc;"><td colspan="2">الصافي الإجمالي</td><td style="color:green;">${Number(p.measurements.net).toFixed(2)} m²</td></tr>`;
+    waText += `\n✅ الصافي النهائي: ${Number(p.measurements.net).toFixed(2)} m²\n`;
+    if (p.costs?.full_house_total && p.costs.full_house_total !== '0') {
+      html += `<div class="bg-data-yellow/10 p-3 rounded-xl text-center border border-data-yellow/30"><span class="text-xs text-outline">الكلفة الإجمالية: </span><b class="text-data-yellow text-lg">${escapeHtml(p.costs.full_house_total)} ${appSettings.currency}</b></div>`;
+      pb.innerHTML += `<tr style="font-weight:bold;background:#fef3c7;"><td colspan="2">الكلفة الإجمالية</td><td>${escapeHtml(p.costs.full_house_total)} ${appSettings.currency}</td></tr>`;
+      waText += `💰 الكلفة: ${p.costs.full_house_total} ${appSettings.currency}\n`;
+      grandTotal += parseNum(String(p.costs.full_house_total).replace(/,/g, ''));
+    }
+    vc.innerHTML += html + `</div>`;
+  }
+
+  if (p.materials && Object.keys(p.materials).length > 0) {
+    let mHtml = `<div class="glass p-4 rounded-2xl border border-glass-border space-y-2"><h4 class="font-bold text-data-yellow border-b border-glass-border pb-2"><i class="fas fa-cubes-stacked ml-1"></i> المواد المحسوبة</h4>`;
+    pb.innerHTML += `<tr><td colspan="3" style="background:#e2e8f0;font-weight:bold;text-align:center;">المواد والتجهيزات</td></tr>`;
+    waText += `\n🧱 *المواد المطلوبة:*\n`;
+    for (const [k, v] of Object.entries(p.materials)) {
+      let title = '', txt = '';
+      if (v.type === 'paint') { title = 'صبغ'; txt = `${v.gal} غالون`; }
+      else if (v.type === 'brick') { title = `طابوق (${v.brickType || 24} سم)`; txt = `${v.count} طابوقة | أسمنت: ${v.cem} كيس | رمل: ${v.sand} m³`; }
+      else if (v.type === 'conc' || k === 'concrete') { title = 'خرسانة صب'; txt = `${v.vol} m³ | أسمنت: ${v.cem} كيس`; }
+      else if (v.type === 'gypsum') { title = 'سقوف ثانوية'; txt = `${v.tiles} بلاطة | Main T: ${v.mainT}`; }
+      else if (v.type === 'block') { title = 'بلوك بناء'; txt = `${v.count} بلوكة`; }
+      else { title = 'كاشي / سيراميك'; txt = `${v.pcs || v.count} قطعة`; }
+      mHtml += `<div class="bg-surface-container-low p-2.5 rounded-lg text-xs border border-glass-border"><b class="text-data-yellow">${title}:</b> <span class="text-on-surface">${escapeHtml(txt)}</span></div>`;
+      pb.innerHTML += `<tr><td>${title}</td><td colspan="2">${escapeHtml(txt)}</td></tr>`;
+      waText += `🔸 ${title}: ${txt}\n`;
+    }
+    vc.innerHTML += mHtml + `</div>`;
+  }
+
+  if (!vc.innerHTML) {
+    vc.innerHTML = `<div class="glass p-6 rounded-2xl text-center text-sm text-outline">لا توجد قياسات أو مواد محفوظة لهذا المشروع بعد.</div>`;
+  }
+
+  document.getElementById('printTotal').textContent = grandTotal > 0 ? `${grandTotal.toLocaleString('en-US')} ${appSettings.currency}` : '-';
+  renderChat(p.chat);
+
+  document.getElementById('waShareBtn').onclick = () => {
+    let finalWa = waText;
+    if (p.chat?.length > 0) {
+      finalWa += `\n📝 *ملاحظات الموقع:*\n`;
+      p.chat.forEach(m => { if (m.type === 'text') finalWa += `- ${m.content}\n`; });
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(finalWa)}`, '_blank');
+  };
+
+  switchProjTab('boq');
+  document.getElementById('projectDetailsModal').style.display = 'flex';
+}
+
+function renderChat(chatArray) {
+  const area = document.getElementById('projChatArea');
+  if (!chatArray || chatArray.length === 0) {
+    area.innerHTML = '<div class="text-center text-sm text-outline mt-10">لا توجد ملاحظات أو صور بعد.</div>';
+    return;
+  }
+  area.innerHTML = chatArray.map((m, idx) => {
+    const time = new Date(m.time).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+    if (m.type === 'image') {
+      return `<div class="chat-photo" onclick="openLightbox('${m.content}')">
+        <img src="${m.content}" alt="صورة موقع"/>
+        <div class="flex justify-between items-center px-3 py-2 bg-surface-container-high text-xs text-outline">
+          <span>${escapeHtml(m.caption || time)}</span>
+          <button onclick="event.stopPropagation(); deleteChatItem(${idx})" class="text-error-red px-2 py-1"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`;
+    }
+    return `<div class="chat-bubble">
+      <div class="text-sm text-on-surface leading-relaxed">${escapeHtml(m.content)}</div>
+      <div class="flex justify-between items-center mt-2 text-[11px] text-outline">
+        <span>${time}</span>
+        <button onclick="deleteChatItem(${idx})" class="text-error-red px-2 py-1"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('photoLightbox').style.display = 'flex';
+}
+
+function deleteChatItem(idx) {
+  const p = projects.find(x => String(x.id) === String(currentViewedProject));
+  if (!p || !p.chat) return;
+  p.chat.splice(idx, 1);
+  saveProjectsStorage();
+  renderChat(p.chat);
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  const p = projects.find(x => String(x.id) === String(currentViewedProject));
+  if (!text || !p) return;
+  if (!p.chat) p.chat = [];
+  p.chat.push({ type: 'text', content: text, time: Date.now() });
+  saveProjectsStorage();
+  input.value = '';
+  renderChat(p.chat);
+}
+
+function compressImageAndSave(fileOrCanvas, projectId, caption = '') {
+  const p = projects.find(x => String(x.id) === String(projectId));
+  if (!p) return showToast('اختر مشروعاً أولاً');
+  const saveDataUrl = (dataUrl) => {
+    if (!p.chat) p.chat = [];
+    p.chat.push({ type: 'image', content: dataUrl, caption, time: Date.now() });
+    saveProjectsStorage();
+    if (String(currentViewedProject) === String(p.id)) renderChat(p.chat);
+    showToast('تم حفظ الصورة في المشروع');
+  };
+  if (fileOrCanvas instanceof HTMLCanvasElement) {
+    saveDataUrl(fileOrCanvas.toDataURL('image/jpeg', 0.65));
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const maxW = 900;
+      const scale = Math.min(1, maxW / img.width);
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      saveDataUrl(c.toDataURL('image/jpeg', 0.62));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(fileOrCanvas);
+}
+
+function addChatPhoto(input) {
+  if (!currentViewedProject || !input.files?.[0]) return;
+  compressImageAndSave(input.files[0], currentViewedProject);
+  input.value = '';
+}
+
+// ==================== SETTINGS BACKUP ====================
+function setWaste(v) {
+  appSettings.waste = parseInt(v, 10) || 0;
+  localStorage.setItem('wade_settings', JSON.stringify(appSettings));
+  updateSettingsUI();
+}
+function setCurrency(c) {
+  appSettings.currency = c;
+  localStorage.setItem('wade_settings', JSON.stringify(appSettings));
+  updateSettingsUI();
+}
+function updateSettingsUI() {
+  document.getElementById('wasteVal').textContent = appSettings.waste + '%';
+  document.getElementById('wasteSlider').value = appSettings.waste;
+  document.getElementById('matWasteBadge').textContent = 'تلف ' + appSettings.waste + '%';
+  document.querySelectorAll('#settingsModal .seg-btn').forEach(b => b.classList.remove('active'));
+  const curBtn = document.getElementById('cur_' + appSettings.currency);
+  if (curBtn) curBtn.classList.add('active');
+  document.getElementById('curr_label_fh').textContent = appSettings.currency;
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(projects, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'wade_backup.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('تم تصدير النسخة الاحتياطية');
+}
+
+function importData(i) {
+  const f = i.files?.[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed)) throw new Error();
+      projects = parsed;
+      saveProjectsStorage();
+      renderProjects();
+      showToast('تم استرجاع البيانات بنجاح');
+      closeModal('settingsModal');
+    } catch {
+      showToast('ملف النسخة الاحتياطية غير صالح');
+    }
+  };
+  r.readAsText(f);
+  i.value = '';
+}
+
+// ==================== CAD SKETCH (POINTER DRAG + SNAP) ====================
+let canvas, ctx;
+let sketchState = { start: null, current: null, lines: [], snap: true, drawing: false };
+
+function initSketch() {
+  canvas = document.getElementById('drawingCanvas');
+  ctx = canvas.getContext('2d');
+  const box = document.getElementById('sketchContainer');
+  canvas.width = box.clientWidth || 340;
+  canvas.height = box.clientHeight || 360;
+  canvas.onpointerdown = onSketchDown;
+  canvas.onpointermove = onSketchMove;
+  canvas.onpointerup = onSketchUp;
+  redrawSketch();
+}
+
+function snapPoint(pt, anchor) {
+  for (const l of sketchState.lines) {
+    if (Math.hypot(pt.x - l.x1, pt.y - l.y1) < 22) return { x: l.x1, y: l.y1 };
+    if (Math.hypot(pt.x - l.x2, pt.y - l.y2) < 22) return { x: l.x2, y: l.y2 };
+  }
+  if (sketchState.snap && anchor) {
+    const dx = pt.x - anchor.x, dy = pt.y - anchor.y;
+    const dist = Math.hypot(dx, dy);
+    const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+    return { x: anchor.x + Math.cos(ang) * dist, y: anchor.y + Math.sin(ang) * dist };
+  }
+  return pt;
+}
+
+function getCanvasPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function onSketchDown(e) {
+  canvas.setPointerCapture(e.pointerId);
+  const p = snapPoint(getCanvasPos(e), null);
+  sketchState.start = p;
+  sketchState.current = p;
+  sketchState.drawing = true;
+  redrawSketch();
+}
+
+function onSketchMove(e) {
+  if (!sketchState.drawing) return;
+  sketchState.current = snapPoint(getCanvasPos(e), sketchState.start);
+  redrawSketch();
+}
+
+function onSketchUp() {
+  if (!sketchState.drawing) return;
+  sketchState.drawing = false;
+  const s = sketchState.start, cur = sketchState.current;
+  sketchState.start = null;
+  sketchState.current = null;
+  if (s && cur && Math.hypot(cur.x - s.x, cur.y - s.y) > 16) {
+    const def = laserVal > 0 ? laserVal.toFixed(2) : '';
+    const raw = prompt('أدخل طول الضلع (بالمتر):', def);
+    const len = parseNum(raw);
+    if (len > 0) {
+      sketchState.lines.push({ x1: s.x, y1: s.y, x2: cur.x, y2: cur.y, len });
+    }
+  }
+  redrawSketch();
+}
+
+function redrawSketch() {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Blueprint grid
+  ctx.strokeStyle = 'rgba(59,130,246,0.12)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+  for (let y = 0; y < canvas.height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+  sketchState.lines.forEach(l => {
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+    ctx.fillStyle = '#06b6d4';
+    ctx.beginPath(); ctx.arc(l.x1, l.y1, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(l.x2, l.y2, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    const mx = (l.x1 + l.x2) / 2, my = (l.y1 + l.y2) / 2 - 10;
+    const lbl = Number(l.len).toFixed(2) + 'm';
+    ctx.font = 'bold 12px Orbitron, monospace';
+    const tw = ctx.measureText(lbl).width;
+    ctx.fillStyle = 'rgba(15,23,42,0.88)';
+    ctx.fillRect(mx - tw / 2 - 6, my - 13, tw + 12, 18);
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.fillText(lbl, mx, my);
+  });
+
+  if (sketchState.drawing && sketchState.start && sketchState.current) {
+    ctx.save();
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(sketchState.start.x, sketchState.start.y);
+    ctx.lineTo(sketchState.current.x, sketchState.current.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const total = sketchState.lines.reduce((s, l) => s + parseNum(l.len), 0);
+  document.getElementById('sketchPerimeter').textContent = total.toFixed(2) + ' m';
+}
+
+function undoSketch() { sketchState.lines.pop(); redrawSketch(); }
+function clearCanvas() { sketchState.lines = []; redrawSketch(); }
+function toggleSnap() {
+  sketchState.snap = !sketchState.snap;
+  const b = document.getElementById('snapBtn');
+  b.textContent = sketchState.snap ? 'تقييد 45°/90°' : 'رسم حر';
+  b.style.opacity = sketchState.snap ? '1' : '0.6';
+}
+function saveSketchToProject() {
+  const id = document.getElementById('sketch_project_select').value;
+  const p = projects.find(x => String(x.id) === String(id));
+  if (!p) return showToast('اختر مشروعاً أولاً');
+  if (sketchState.lines.length === 0) return showToast('ارسم ضلعاً واحداً على الأقل');
+  p.sketch = JSON.parse(JSON.stringify(sketchState.lines));
+  saveProjectsStorage();
+  showToast('تم حفظ المخطط في المشروع');
+}
+function loadSelectedProjectSketch() {
+  const id = document.getElementById('sketch_project_select').value;
+  const p = projects.find(x => String(x.id) === String(id));
+  if (p?.sketch?.length > 0) {
+    sketchState.lines = JSON.parse(JSON.stringify(p.sketch));
+    redrawSketch();
+    showToast('تم تحميل المخطط المحفوظ');
+  }
+}
+
+// ==================== CAMERA ====================
+let activeStream = null;
+let camFacing = 'environment';
+
+async function startCamera() {
+  stopCamera();
+  const v = document.getElementById('camVideo');
+  const fb = document.getElementById('camFallback');
+  if (!navigator.mediaDevices?.getUserMedia) {
+    fb.classList.remove('hidden');
+    return;
+  }
+  try {
+    activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false });
+    v.srcObject = activeStream;
+    await v.play();
+    fb.classList.add('hidden');
+  } catch {
+    fb.classList.remove('hidden');
+  }
+}
+
+function stopCamera() {
+  if (activeStream) {
+    activeStream.getTracks().forEach(t => t.stop());
+    activeStream = null;
+  }
+}
+
+function switchCameraFacing() {
+  camFacing = camFacing === 'environment' ? 'user' : 'environment';
+  startCamera();
+}
+
+function snapPhoto() {
+  const pid = document.getElementById('cam_project_select').value;
+  if (!pid) return showToast('يرجى إنشاء مشروع واختياره أولاً');
+  const v = document.getElementById('camVideo');
+  if (!v.videoWidth) return showToast('الكاميرا غير جاهزة — استخدم زر المعرض أو الكاميرا');
+  const c = document.createElement('canvas');
+  const scale = Math.min(1, 900 / v.videoWidth);
+  c.width = Math.round(v.videoWidth * scale);
+  c.height = Math.round(v.videoHeight * scale);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const caption = prompt('وصف الصورة (اختياري):', '') || '';
+  compressImageAndSave(c, pid, caption);
+  playTone(1180, 0.06);
+}
+
+function handleCameraFileInput(input) {
+  const pid = document.getElementById('cam_project_select').value;
+  if (!pid) { input.value = ''; return showToast('يرجى إنشاء مشروع واختياره أولاً'); }
+  if (!input.files?.[0]) return;
+  const caption = prompt('وصف الصورة (اختياري):', '') || '';
+  compressImageAndSave(input.files[0], pid, caption);
+  input.value = '';
+}
+</script>
+</body>
+</html>
