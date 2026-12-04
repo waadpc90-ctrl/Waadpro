@@ -2,7 +2,6 @@ name: Build & Release Wade Pro APK
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -56,6 +55,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish Direct APK to GitHub Releases
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -63,6 +63,7 @@ jobs:
             gh release upload latest WadePro.apk --clobber
           else
             gh release create latest WadePro.apk \
-              --title "Wade Pro APK (أحدث نسخة قابلة للتثبيت)" \
+              --latest \
+              --title "Wade Pro APK" \
               --notes "اضغط على ملف WadePro.apk أدناه لتحميل التطبيق وتثبيته مباشرة على هاتفك الأندرويد."
           fi
